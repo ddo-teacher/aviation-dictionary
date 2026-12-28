@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="ko" data-theme="auto">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -10,11 +10,110 @@
   <script type="module" src="js/admin.js"></script>
 </head>
 <body>
-  <header class="app-header">
+  <!-- 로그인 화면: 학교명과 로고는 로그인한 뒤에만 보인다. -->
+  <main id="login" class="login">
     <h1>항공용어사전 교사 화면</h1>
-  </header>
-  <main>
-    <p id="notice" class="notice" role="status">불러오는 중입니다.</p>
+    <p id="login-note" role="status">불러오는 중입니다.</p>
+    <form id="login-form" hidden>
+      <label for="login-name">이름</label>
+      <input id="login-name" type="text" maxlength="30" autocomplete="name" aria-describedby="login-name-note">
+      <p id="login-name-note" class="note">누가 고쳤는지 변경 기록에 남습니다.</p>
+      <label for="login-password">교사 비밀번호</label>
+      <input id="login-password" type="password" maxlength="100" autocomplete="current-password">
+      <p id="login-message" class="message" role="alert"></p>
+      <button id="login-button" class="button button-main" type="submit">로그인</button>
+    </form>
+    <button id="login-retry" class="button button-main" type="button" hidden>다시 시도</button>
   </main>
+
+  <div id="app" hidden>
+    <header class="top">
+      <img id="school-logo" alt="" hidden>
+      <div class="school">
+        <h1 id="school-title">항공용어사전</h1>
+        <p id="school-name"></p>
+      </div>
+      <nav class="tabs" aria-label="화면 고르기">
+        <button type="button" value="terms" aria-current="page">용어 관리</button>
+        <button type="button" value="trash">휴지통</button>
+        <button type="button" value="history">변경 기록</button>
+      </nav>
+      <p id="who"></p>
+      <button id="logout" class="button" type="button">로그아웃</button>
+    </header>
+    <p id="notice" class="notice" role="status" hidden></p>
+
+    <main>
+      <section id="terms" aria-label="용어 관리">
+        <div id="list-side">
+          <form id="tools" role="search">
+            <input id="query" type="search" placeholder="영문, 한글, 약어, 해설, 초성" aria-label="용어 찾기" autocomplete="off" spellcheck="false">
+            <select id="category" aria-label="분야"></select>
+            <select id="sort" aria-label="정렬"></select>
+            <button id="add" class="button button-main" type="button">용어 추가</button>
+          </form>
+          <p id="count" class="note" role="status"></p>
+          <div id="list-scroller">
+            <div id="list-head" class="row" aria-hidden="true"></div>
+            <ul id="term-list"></ul>
+          </div>
+        </div>
+
+        <form id="editor" aria-labelledby="editor-title" hidden>
+          <header>
+            <h2 id="editor-title"></h2>
+            <button id="editor-close" class="button" type="button">닫기</button>
+          </header>
+          <p id="editor-info" class="note"></p>
+          <fieldset id="editor-fields"></fieldset>
+          <footer>
+            <p id="editor-message" class="message" role="status"></p>
+            <button id="editor-save" class="button button-main" type="submit">저장</button>
+            <button id="editor-history" class="button" type="button">이 용어의 기록</button>
+            <button id="editor-delete" class="button button-danger" type="button">삭제</button>
+          </footer>
+        </form>
+
+        <aside id="phone" aria-labelledby="phone-title" hidden>
+          <h2 id="phone-title">휴대폰 미리보기</h2>
+          <iframe id="phone-screen" src="preview.html" title="학생 휴대폰에서 보일 모습"></iframe>
+        </aside>
+      </section>
+
+      <section id="trash" class="page" aria-labelledby="trash-title" hidden>
+        <header>
+          <h2 id="trash-title">휴지통</h2>
+          <p class="note">되살리면 삭제할 때의 내용과 용어ID가 그대로 돌아옵니다.</p>
+        </header>
+        <p id="trash-message" class="message" role="status"></p>
+        <table hidden>
+          <thead><tr><th>영문</th><th>한글용어</th><th>삭제일시</th><th>작업자</th><th>되살리기</th></tr></thead>
+          <tbody id="trash-rows"></tbody>
+        </table>
+      </section>
+
+      <section id="history" class="page" aria-labelledby="history-title" hidden>
+        <header>
+          <h2 id="history-title">변경 기록</h2>
+          <p class="note">이 화면에서 고친 것만 남습니다. 시트를 직접 고친 내용은 구글 시트의 버전 기록에서 봅니다.</p>
+          <button id="history-all" class="button" type="button" hidden>모든 용어의 기록 보기</button>
+        </header>
+        <p id="history-message" class="message" role="status"></p>
+        <table hidden>
+          <thead><tr><th>일시</th><th>작업자</th><th>작업</th><th>용어</th><th>바뀐 내용</th><th>되돌리기</th></tr></thead>
+          <tbody id="history-rows"></tbody>
+        </table>
+        <button id="history-more" class="button" type="button" hidden>더 보기</button>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="ask" aria-labelledby="ask-title">
+    <form method="dialog">
+      <h2 id="ask-title"></h2>
+      <div id="ask-content"></div>
+      <div id="ask-buttons"></div>
+    </form>
+  </dialog>
 </body>
 </html>

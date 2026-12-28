@@ -183,7 +183,7 @@ test('입장 열쇠로는 교사 기능을 쓸 수 없고 시트가 바뀌지 �
   const google = ready();
   const studentKey = enter(google);
   const before = JSON.stringify([...google.sheets.values()].map((s) => s.table));
-  const actions = ['saveTerm', 'addTerm', 'updateTerm', 'deleteTerm', 'importTerms', 'saveConfig', 'setup', 'changePassword',
+  const actions = ['addTerm', 'updateTerm', 'saveTerm_', 'importTerms', 'saveConfig', 'setup', 'changePassword',
     'changeStudentCode', 'weeklyBackup', 'buildTerms_', 'constructor', '__proto__', 'toString', null, ['terms']];
   for (const action of actions) {
     assert.equal(google.post({ action, studentKey, teacherKey: studentKey, code: 'hacked-code' }).error, 'bad_request');

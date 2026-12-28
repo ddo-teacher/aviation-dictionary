@@ -87,6 +87,4 @@ button, input, select, textarea { color: inherit; font: inherit; }
 
 :focus-visible { outline: 3px solid var(--link); outline-offset: -3px; }
 
-.app-header { padding: 12px 16px; background: var(--primary); color: #FFFFFF; }
-.app-header h1 { font-size: 1.25rem; }
 .notice { color: var(--text-sub); }

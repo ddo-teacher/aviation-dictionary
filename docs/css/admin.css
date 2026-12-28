@@ -1,4 +1,125 @@
-/* 교사 화면: 1280px 이상 PC 기준 */
-body { font-size: 14px; }
+/* 교사 화면: 1280px 이상 PC 기준. 글자는 14px로 한 화면에 용어가 많이 보이게 한다. */
+html, body { height: 100%; }
+body { font-size: 14px; line-height: 1.5; }
+h1, h2 { line-height: 1.3; }
+.note { color: var(--text-sub); font-size: 13px; }
+.message { min-height: 1.5em; }
+.is-wrong { color: var(--wrong); }
 
-main { max-width: 1600px; margin: 0 auto; padding: 16px; }
+.button { min-width: 48px; min-height: 48px; padding: 8px 14px; border: 1px solid var(--line); border-radius: 6px; background: var(--card); color: var(--text); white-space: nowrap; cursor: pointer; }
+.button:disabled { opacity: 0.55; cursor: default; }
+.button-main { border-color: var(--primary); background: var(--primary); color: #FFFFFF; font-weight: 700; }
+.button-danger { border-color: var(--wrong); color: var(--wrong); }
+input:not([type='radio']), select, textarea { width: 100%; min-height: 48px; padding: 8px 12px; border: 1px solid var(--text-sub); border-radius: 6px; background: var(--card); }
+textarea { display: block; line-height: 1.6; resize: vertical; }
+[aria-invalid='true'] { border: 2px solid var(--wrong) !important; }
+
+/* ── 로그인 ── */
+.login { display: flex; flex-direction: column; justify-content: center; gap: 16px; width: 100%; max-width: 420px; min-height: 100%; margin: 0 auto; padding: 24px; }
+.login h1 { font-size: 24px; }
+#login-form { display: grid; gap: 6px; }
+#login-form label { margin-top: 8px; font-weight: 700; }
+
+/* ── 틀 ── */
+#app { display: flex; flex-direction: column; height: 100vh; min-width: 1000px; }
+#app > main { flex: 1; min-height: 0; }
+.top { flex: none; display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 0 16px; background: var(--primary); color: #FFFFFF; }
+.top :focus-visible { outline-color: #FFFFFF; }
+#school-logo { height: 44px; max-width: 120px; padding: 3px; border-radius: 4px; background: #FFFFFF; object-fit: contain; }
+.school h1 { font-size: 16px; }
+.school p { font-size: 13px; }
+.tabs { display: flex; align-self: stretch; margin: 0 auto 0 16px; }
+.tabs button { min-width: 96px; min-height: 56px; padding: 4px 16px 0; border: 0; border-bottom: 4px solid transparent; background: none; cursor: pointer; }
+.tabs [aria-current] { border-bottom-color: #FFFFFF; font-weight: 700; }
+#logout { border-color: #FFFFFF; background: none; color: #FFFFFF; }
+.notice { flex: none; padding: 8px 16px; border-left: 4px solid var(--accent); background: var(--card); color: var(--text); }
+
+/* ── 용어 관리: 목록 | 수정 칸 | 휴대폰 ── */
+#terms { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; height: 100%; padding: 12px 16px; }
+#terms.is-editing { grid-template-columns: minmax(0, 1fr) minmax(340px, 420px) 362px; }
+#list-side { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+#tools { display: flex; gap: 8px; }
+#tools input { flex: 1 1 200px; min-width: 0; }
+#tools select { flex: 0 1 180px; min-width: 0; }
+.is-editing #tools { flex-wrap: wrap; }
+.is-editing #tools input { flex-basis: 100%; }
+.is-editing #tools select { flex: 1 1 90px; }
+#count { padding: 8px 2px 4px; }
+#list-scroller { flex: 1; min-height: 0; overflow-y: scroll; overflow-anchor: none; border: 1px solid var(--line); background: var(--card); }
+#term-list { position: relative; list-style: none; }
+#term-list li { position: absolute; left: 0; width: 100%; }
+#term-list li::before { content: ''; position: absolute; inset: 0 auto 0 0; width: 4px; background: var(--category); }
+.row { display: grid; grid-template-columns: 3fr 2.5fr 90px 1.2fr 130px; align-items: center; gap: 12px; width: 100%; padding: 0 12px 0 16px; text-align: left; }
+.is-editing .row { grid-template-columns: 3fr 2.5fr 60px 40px; gap: 8px; }
+.is-editing .cell-updated, .is-editing .category-name { display: none; }
+#list-head { position: sticky; top: 0; z-index: 1; height: 32px; border-bottom: 1px solid var(--line); background: var(--bg); color: var(--text-sub); font-size: 13px; }
+.row > span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+button.row { height: 36px; border: 0; border-bottom: 1px solid var(--line); background: none; cursor: pointer; }
+button.row:hover { background: var(--bg); }
+button.row[aria-current] { background: var(--primary); color: #FFFFFF; }
+button.row .cell-en { font-family: var(--font-en); font-weight: 700; }
+.cell-abbr, .cell-category b { font-family: var(--font-code); font-weight: 400; }
+.cell-updated { font-size: 13px; }
+
+#editor { display: flex; flex-direction: column; min-height: 0; border: 1px solid var(--line); border-radius: 8px; background: var(--card); }
+#editor header { display: flex; align-items: center; justify-content: space-between; padding: 8px 8px 0 16px; }
+#editor h2, #phone h2 { font-size: 16px; }
+#editor-info { padding: 0 16px 8px; border-bottom: 1px solid var(--line); }
+#editor-fields { flex: 1; min-width: 0; min-height: 0; padding: 12px 16px; overflow-y: auto; border: 0; }
+.field + .field { margin-top: 12px; }
+.field label { display: block; margin-bottom: 4px; font-weight: 700; }
+.required { color: var(--text-sub); font-size: 13px; font-weight: 400; }
+.field-note { color: var(--text-sub); font-size: 13px; }
+.field-note:not(:empty) { margin-top: 4px; padding-left: 8px; border-left: 3px solid var(--accent); }
+.field-note.is-wrong { border-left-color: var(--wrong); color: var(--wrong); }
+#field-en { font-family: var(--font-en); font-weight: 700; }
+#field-abbr { font-family: var(--font-code); }
+#editor footer { display: flex; flex-wrap: wrap; gap: 8px; padding: 8px 16px 12px; border-top: 1px solid var(--line); }
+#editor-message { flex: 1 0 100%; }
+#editor-save { flex: 1; }
+
+#phone { display: flex; flex-direction: column; min-height: 0; }
+#phone h2 { padding: 4px 0 8px; }
+/* 안쪽 폭 360px. 학생 휴대폰과 같은 폭이다. */
+#phone-screen { flex: 1; width: 362px; max-height: 720px; border: 1px solid var(--text-sub); border-radius: 8px; background: var(--bg); }
+
+/* 화면 배율을 키운 노트북에서도 세 칸이 모두 보이게 목록을 줄인다. */
+@media (max-width: 1279px) {
+  #terms.is-editing { grid-template-columns: minmax(0, 1fr) 340px 362px; gap: 12px; }
+  .is-editing .row { grid-template-columns: 1fr 1fr; }
+  .is-editing .cell-abbr, .is-editing .cell-category { display: none; }
+}
+
+/* ── 휴지통과 변경 기록 ── */
+.page { height: 100%; padding: 16px; overflow-y: auto; }
+.page header { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; }
+.page h2 { font-size: 18px; }
+.page .message { padding: 8px 0; }
+.page > table { width: 100%; max-width: 1400px; border-collapse: collapse; background: var(--card); }
+.page th, .page td { padding: 8px 12px; border: 1px solid var(--line); text-align: left; vertical-align: top; }
+.page thead th { color: var(--text-sub); font-size: 13px; white-space: nowrap; }
+.page td:last-child { width: 1%; white-space: nowrap; }
+.page .en { font-family: var(--font-en); font-weight: 700; }
+.changes { min-width: 300px; }
+.changes dl { display: flex; gap: 12px; }
+.changes dt { flex: 0 0 72px; color: var(--text-sub); }
+.changes dd { flex: 1; max-height: 12em; overflow-y: auto; white-space: pre-line; }
+.changes del { color: var(--text-sub); }
+.changes ins { text-decoration: none; }
+#history-more { margin-top: 12px; }
+
+/* ── 묻는 창 ── */
+dialog { width: min(760px, calc(100vw - 32px)); max-height: calc(100vh - 32px); padding: 20px; overflow-y: auto; border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: var(--text); }
+dialog::backdrop { background: rgb(0 0 0 / 55%); }
+dialog h2 { margin-bottom: 12px; font-size: 18px; }
+#ask-content { display: grid; gap: 12px; }
+#ask-buttons { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+.same-list { padding-left: 20px; }
+.compare { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.compare th, .compare td { padding: 8px; border: 1px solid var(--line); text-align: left; vertical-align: top; white-space: pre-line; }
+.compare th:first-child { width: 96px; }
+.compare label { display: flex; align-items: flex-start; gap: 8px; min-height: 48px; cursor: pointer; }
+.compare td:has(input:checked) { outline: 2px solid var(--link); outline-offset: -2px; }
+.now { max-height: 40vh; overflow-y: auto; }
+.now dt { color: var(--text-sub); font-size: 13px; }
+.now dd { margin-bottom: 8px; white-space: pre-line; }

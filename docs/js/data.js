@@ -15,6 +15,13 @@ export function makeDictionary({ school, fields, categories, terms }) {
   return { school, fields, categories, terms: list, byId: new Map(list.map((term) => [term.id, term])) };
 }
 
+// 교사 화면에서 쓸 자료. 수정번호는 서버가 숫자로 비교하므로 숫자로 되돌려 둔다.
+export function makeTeacherDictionary(data) {
+  const dictionary = makeDictionary(data);
+  for (const term of dictionary.terms) term.revision = Number(term.revision);
+  return { ...dictionary, version: data.version, editFields: data.editFields };
+}
+
 // 관련 용어에 적힌 글(용어ID, 영문, 한글용어, 약어)로 용어를 찾는 함수를 만든다.
 export function createTermFinder({ terms }) {
   let names = null; // 처음 필요할 때 만든다.

@@ -28,6 +28,12 @@ class FakeSheet {
   getName() { return this.name; }
   getMaxRows() { return this.maxRows; }
   insertRowsAfter(after, count) { check(after <= this.maxRows, '없는 줄'); this.maxRows += count; }
+  deleteRows(row, count) {
+    check(row >= 1 && count >= 1 && row + count - 1 <= this.maxRows, '없는 줄');
+    check(this.maxRows - count > (this.frozen ?? 0), '고정되지 않은 줄을 모두 지울 수 없음');
+    this.cells.splice(row - 1, count);
+    this.maxRows -= count;
+  }
   setFrozenRows(count) { this.frozen = count; }
   getLastRow() {
     return this.cells.findLastIndex((row) => row?.some((cell) => cell && cell.value !== '')) + 1;
@@ -50,6 +56,7 @@ class FakeSheet {
       setValues: (values) => {
         check(values.length === rows && values.every((v) => v.length === columns), '값과 범위의 크기가 다름');
         this.writes += 1;
+        check(values.flat().every((v) => String(v).length <= 50000), '한 칸은 50,000자까지');
         values.forEach((line, r) => {
           const target = (this.cells[row - 1 + r] ??= []);
           line.forEach((value, c) => { target[column - 1 + c] = parseCell(value); });
