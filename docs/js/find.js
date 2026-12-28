@@ -1,14 +1,12 @@
-// 찾기 화면: 검색, 분야 필터, 정렬, 바로가기, 오늘의 용어, 별표
-import { koreanDate, makeDictionary, termOfDay } from './data.js';
+// 찾기 화면: 검색, 분야 필터, 정렬, 바로가기, 오늘의 용어
+import { koreanDate, termOfDay } from './data.js';
 import { make } from './dom.js';
 import { SORT_IDS, createSearch, shortcuts, simplify } from './search.js';
-import { createTermView } from './term-view.js';
 import { createVirtualList } from './virtual-list.js';
 
 const $ = (id) => document.getElementById(id);
 
-// store: 별표를 저장하는 곳, openReport: 오류 신고 창을 여는 함수(예시 용어일 때는 null)
-export function createFindScreen({ store, openReport }) {
+export function createFindScreen() {
   const scroller = $('find-scroller');
   const top = $('find-top');
   const input = $('query');
@@ -21,9 +19,7 @@ export function createFindScreen({ store, openReport }) {
   let view = null;
   let results = [];
   let letters = [];
-  let names = null; // 관련 용어를 찾는 표. 처음 필요할 때 만든다.
   let today = null; // { date, term, element }
-  let stars = new Set();
   let savedScroll = 0;
 
   const list = createVirtualList({
@@ -34,34 +30,7 @@ export function createFindScreen({ store, openReport }) {
     setOpen: (li, term, open) => view.setOpen(li, term, open),
   });
 
-  // ── 별표 ──
-
-  async function toggleStar(term) {
-    const on = !stars.has(term.id);
-    if (on) stars.add(term.id);
-    else stars.delete(term.id);
-    drawStars();
-    await store.setStar(term.id, on).catch(console.warn);
-  }
-
-  function drawStars() {
-    for (const button of document.querySelectorAll('[data-star]')) {
-      button.setAttribute('aria-pressed', stars.has(button.dataset.star));
-    }
-    for (const mark of document.querySelectorAll('[data-mark]')) mark.hidden = !stars.has(mark.dataset.mark);
-  }
-
-  // ── 관련 용어 ──
-
-  function findTerm(name) {
-    if (!names) {
-      names = new Map();
-      const add = (text, term) => { if (text && !names.has(simplify(text))) names.set(simplify(text), term); };
-      for (const id of ['id', 'en', 'ko', 'abbr']) for (const term of dictionary.terms) add(term[id], term);
-    }
-    return names.get(simplify(name)) ?? null;
-  }
-
+  // 관련 용어를 눌렀을 때 그 용어로 간다.
   function goTo(term) {
     input.value = '';
     categorySelect.value = '';
@@ -224,18 +193,12 @@ export function createFindScreen({ store, openReport }) {
   new ResizeObserver(() => { if (dictionary) drawRail(); }).observe(rail);
 
   return {
-    async start() {
-      stars = new Set(await store.stars().catch(() => []));
-      if (dictionary) drawStars();
-    },
-
-    // 서버에서 받은 모양 그대로(raw) 또는 예시 자료를 보여 준다. 보던 자리와 검색어는 유지한다.
-    show(raw) {
+    // 자료를 보여 준다. 보던 자리와 검색어는 유지한다.
+    show(newDictionary, newView) {
       const isFirst = dictionary === null;
-      dictionary = raw.terms.rows ? makeDictionary(raw) : raw;
-      names = null;
+      dictionary = newDictionary;
+      view = newView;
       search = createSearch(dictionary);
-      view = createTermView(dictionary, { toggleStar, isStarred: (id) => stars.has(id), report: openReport, goTo, findTerm });
       drawSchool(dictionary.school);
       fillSelect(categorySelect, [['', '모든 분야'], ...dictionary.categories.map((c) => [c.code, `${c.code} ${c.name}`])]);
       const sorts = dictionary.fields.filter((f) => SORT_IDS.includes(f.id));
@@ -255,7 +218,6 @@ export function createFindScreen({ store, openReport }) {
       dictionary = null;
       search = null;
       view = null;
-      names = null;
       today = null;
       results = [];
       letters = [];
@@ -269,6 +231,7 @@ export function createFindScreen({ store, openReport }) {
       list.show([]);
     },
 
+    goTo,
     // 다른 탭에 갔다 와도 보던 자리를 기억한다.
     leave() { savedScroll = scroller.scrollTop; },
     enter() {

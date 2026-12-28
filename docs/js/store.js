@@ -1,9 +1,10 @@
 // 기기의 브라우저 안(IndexedDB)에 자료를 보관한다.
 //   cache : 서버에서 받은 것. 입장 열쇠(studentKey)와 용어·학교 정보(dictionary)
-//   stars : 학습 기록 중 별표. 용어ID를 이름으로 쓴다. 입장이 풀려도 지우지 않는다.
+//   나머지 : 학습 기록(종류는 records.js). 입장이 풀려도 지우지 않는다.
+import { RECORD_KINDS, emptyRecords } from './records.js';
 
 const DB_NAME = 'aviation-dictionary';
-const DB_VERSION = 1;
+const DB_VERSION = 2; // 1: 별표만 있던 때, 2: 암기 기록·오답 노트·최근 본 용어·학습일 추가
 
 const result = (request) => new Promise((resolve, reject) => {
   request.onsuccess = () => resolve(request.result);
@@ -18,8 +19,10 @@ const finished = (transaction) => new Promise((resolve, reject) => {
 function openDatabase() {
   const request = indexedDB.open(DB_NAME, DB_VERSION);
   request.onupgradeneeded = () => {
-    request.result.createObjectStore('cache');
-    request.result.createObjectStore('stars');
+    const db = request.result;
+    for (const name of ['cache', ...RECORD_KINDS]) {
+      if (!db.objectStoreNames.contains(name)) db.createObjectStore(name); // 이미 있는 자료는 그대로 둔다.
+    }
   };
   return result(request);
 }
@@ -45,6 +48,16 @@ function databaseStore(db) {
     return value;
   }
 
+  async function readRecords(transaction) {
+    const records = emptyRecords();
+    await Promise.all(RECORD_KINDS.map(async (kind) => {
+      const box = transaction.objectStore(kind);
+      const [ids, values] = await Promise.all([result(box.getAllKeys()), result(box.getAll())]);
+      ids.forEach((id, i) => records[kind].set(id, values[i]));
+    }));
+    return records;
+  }
+
   return {
     async load() {
       const cache = db.transaction('cache').objectStore('cache');
@@ -63,11 +76,32 @@ function databaseStore(db) {
       cache.clear();
       return null;
     }),
-    stars: () => result(db.transaction('stars').objectStore('stars').getAllKeys()),
-    setStar: (id, on) => change('stars', async (stars) => {
-      if (on) stars.put(Date.now(), id);
-      else stars.delete(id);
+    loadRecords: () => readRecords(db.transaction(RECORD_KINDS)),
+    // value가 undefined면 지운다.
+    setRecord: (kind, id, value) => change(kind, async (box) => {
+      if (value === undefined) box.delete(id);
+      else box.put(value, id);
     }),
+    // work(지금 기록)이 돌려준 기록으로 전체를 바꾼다. 읽기부터 쓰기까지 한 묶음이라 중간에 끊겨도 섞이지 않는다.
+    async changeRecords(work) {
+      const transaction = db.transaction(RECORD_KINDS, 'readwrite');
+      const end = finished(transaction);
+      const write = async () => {
+        const next = work(await readRecords(transaction));
+        for (const kind of RECORD_KINDS) {
+          const box = transaction.objectStore(kind);
+          box.clear();
+          for (const [id, value] of next[kind]) box.put(value, id);
+        }
+        return next;
+      };
+      const written = write().catch((error) => {
+        transaction.abort(); // 일부만 바뀐 채로 남지 않게 한다.
+        throw error;
+      });
+      const [next] = await Promise.all([written, end]);
+      return next;
+    },
   };
 }
 
@@ -75,7 +109,8 @@ function databaseStore(db) {
 export function memoryStore() {
   let key = null;
   let dictionary = null;
-  const stars = new Set();
+  let records = emptyRecords();
+  const copy = (from) => Object.fromEntries(RECORD_KINDS.map((kind) => [kind, new Map(from[kind])]));
   return {
     load: async () => ({ key, dictionary }),
     saveKey: async (value) => { key = value; },
@@ -86,7 +121,14 @@ export function memoryStore() {
       dictionary = null;
       return null;
     },
-    stars: async () => [...stars],
-    setStar: async (id, on) => { if (on) stars.add(id); else stars.delete(id); },
+    loadRecords: async () => copy(records),
+    setRecord: async (kind, id, value) => {
+      if (value === undefined) records[kind].delete(id);
+      else records[kind].set(id, value);
+    },
+    changeRecords: async (work) => {
+      records = copy(work(copy(records)));
+      return copy(records);
+    },
   };
 }

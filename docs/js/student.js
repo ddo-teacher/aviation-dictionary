@@ -1,13 +1,17 @@
 // 학생 화면의 시작점. 어느 화면을 보여 줄지 정하고 입장, 탭, 오류 신고 창을 맡는다.
 import { API_URL } from '../config.js';
 import { createApi } from './api.js';
-import { sampleDictionary } from './data.js';
+import { createCardsScreen } from './cards.js';
+import { createTermFinder, makeDictionary, sampleDictionary } from './data.js';
 import { icon } from './dom.js';
 import { createFindScreen } from './find.js';
+import { createMineScreen } from './mine.js';
+import { openRecords } from './records.js';
 import { createSession } from './session.js';
 import { startSettings } from './settings.js';
 import { startSpeech } from './speech.js';
 import { openStore } from './store.js';
+import { createTermView } from './term-view.js';
 
 const $ = (id) => document.getElementById(id);
 const CHECK_AGAIN = 10 * 60 * 1000; // 앱으로 돌아왔을 때 10분이 지났으면 새 자료가 있는지 확인한다.
@@ -31,8 +35,53 @@ function showWait(text, canRetry) {
 
 const sample = sampleDictionary(API_URL);
 const store = await openStore();
-const find = createFindScreen({ store, openReport: sample ? null : openReport });
-await find.start();
+const records = await openRecords(store);
+const find = createFindScreen();
+const cards = createCardsScreen({ records });
+const mine = createMineScreen({
+  records,
+  onReplaced() {
+    cards.reset();
+    drawStars();
+  },
+  onCleared() {
+    cards.forgetChoice();
+    cards.reset();
+    drawStars();
+  },
+});
+
+// ── 자료 보여 주기 ────────────────────────────────────────
+
+function showDictionary(dictionary) {
+  const view = createTermView(dictionary, {
+    isStarred: (id) => records.has('stars', id),
+    toggleStar(term) {
+      records.toggleStar(term.id);
+      drawStars();
+      mine.drawSummary();
+    },
+    opened: (term) => records.addRecent(term.id),
+    report: sample ? null : openReport,
+    goTo(term) {
+      records.addRecent(term.id);
+      selectTab('find');
+      find.goTo(term);
+    },
+    findTerm: createTermFinder(dictionary),
+  });
+  showScreen('app');
+  find.show(dictionary, view);
+  cards.show(dictionary);
+  mine.show(dictionary, view);
+}
+
+function drawStars() {
+  for (const button of document.querySelectorAll('[data-star]')) {
+    button.setAttribute('aria-pressed', records.has('stars', button.dataset.star));
+  }
+  for (const mark of document.querySelectorAll('[data-mark]')) mark.hidden = !records.has('stars', mark.dataset.mark);
+}
 
 let failed = false;
 let checkedAt = 0;
@@ -42,7 +91,7 @@ const session = sample ? null : createSession({
   store,
   view: {
     askCode(rejected) {
-      find.clear();
+      for (const screen of [find, cards, mine]) screen.clear();
       for (const dialog of document.querySelectorAll('dialog[open]')) dialog.close();
       $('report-text').value = '';
       $('report-term').textContent = '';
@@ -52,10 +101,7 @@ const session = sample ? null : createSession({
       $('code').focus();
     },
     showLoading: () => showWait('용어를 받고 있습니다. 처음 한 번은 시간이 조금 걸립니다.', false),
-    showDictionary(saved) {
-      showScreen('app');
-      find.show(saved);
-    },
+    showDictionary: (saved) => showDictionary(makeDictionary(saved)),
     showProblem(error, hasDictionary) {
       failed = error !== null;
       checkedAt = Date.now();
@@ -76,9 +122,13 @@ async function refresh(button) {
 $('notice-retry').addEventListener('click', () => refresh($('notice-retry')));
 $('wait-retry').addEventListener('click', () => refresh($('wait-retry')));
 
-document.addEventListener('visibilitychange', () => {
+document.addEventListener('visibilitychange', async () => {
   if (document.visibilityState !== 'visible') return;
   find.newDay();
+  await records.reload();
+  drawStars();
+  cards.newDay();
+  mine.drawSummary();
   if (session && Date.now() - checkedAt > CHECK_AGAIN) session.refresh();
 });
 window.addEventListener('online', () => { if (failed) session?.refresh(); });
@@ -120,18 +170,24 @@ function enterProblem(error) {
 // ── 탭 ────────────────────────────────────────────────────
 
 const tabs = [...document.querySelectorAll('.tabs button')];
+const screens = { find, cards, mine };
+
+function selectTab(name) {
+  const now = tabs.find((tab) => tab.hasAttribute('aria-current'));
+  if (now.value === name) return false;
+  screens[now.value]?.leave?.();
+  for (const tab of tabs) {
+    if (tab.value === name) tab.setAttribute('aria-current', 'page');
+    else tab.removeAttribute('aria-current');
+    $(tab.value).hidden = tab.value !== name;
+  }
+  screens[name]?.enter?.();
+  return true;
+}
+
 for (const tab of tabs) {
   tab.addEventListener('click', () => {
-    const now = tabs.find((t) => t.hasAttribute('aria-current'));
-    if (now === tab) {
-      if (tab.value === 'find') find.toTop();
-      return;
-    }
-    if (now.value === 'find') find.leave();
-    now.removeAttribute('aria-current');
-    tab.setAttribute('aria-current', 'page');
-    for (const t of tabs) $(t.value).hidden = t !== tab;
-    if (tab.value === 'find') find.enter();
+    if (!selectTab(tab.value) && tab.value === 'find') find.toTop();
   });
 }
 
@@ -194,8 +250,7 @@ $('report-form').addEventListener('submit', async (event) => {
 // ── 시작 ──────────────────────────────────────────────────
 
 if (sample) {
-  showScreen('app');
-  find.show(sample);
+  showDictionary(sample);
 } else {
   await session.open();
 }
