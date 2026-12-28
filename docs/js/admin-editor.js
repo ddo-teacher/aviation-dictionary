@@ -53,6 +53,10 @@ export function createEditor({ teacher, onSaved, onDeleted, onClosed, onHistory 
       if (value && !options.some(([code]) => code === value)) options.unshift([value, `${value} (분야 시트에 없음)`]);
       return make('select', about, ...[['', '고르세요'], ...options].map(([code, text]) => make('option', { value: code, text })));
     }
+    if (field.type === '선택' && field.options?.length) {
+      const words = value && !field.options.includes(value) ? [value, ...field.options] : field.options;
+      return make('select', about, make('option', { value: '', text: '(고르지 않음)' }), ...words.map((word) => make('option', { value: word, text: word })));
+    }
     if (field.type === '긴 글') return make('textarea', { ...about, rows: field.id === 'description' ? 6 : 3 });
     const input = make('input', { ...about, type: 'text', autocomplete: 'off', spellcheck: 'false' });
     if (field.type === '숫자') input.inputMode = 'decimal';
@@ -70,7 +74,7 @@ export function createEditor({ teacher, onSaved, onDeleted, onClosed, onHistory 
       const start = input.value;
       if (field.id in values) {
         if (input.tagName === 'SELECT' && ![...input.options].some((o) => o.value === values[field.id])) {
-          input.append(make('option', { value: values[field.id], text: `${values[field.id]} (분야 시트에 없음)` }));
+          input.append(make('option', { value: values[field.id], text: `${values[field.id]} (목록에 없음)` }));
         }
         input.value = values[field.id];
       }
@@ -81,7 +85,7 @@ export function createEditor({ teacher, onSaved, onDeleted, onClosed, onHistory 
       return make('div', { class: 'field' }, label, input, problem);
     });
     $('editor-fields').replaceChildren(...boxes);
-    if (!dictionary.categories.length) showProblem('categoryCode', '분야가 아직 없습니다. 구글 시트의 [분야] 시트에 분야코드와 분야를 먼저 적어 주세요.');
+    if (!dictionary.categories.length) showProblem('categoryCode', '분야가 아직 없습니다. 위쪽 [항목·분야]에서 분야를 먼저 추가해 주세요.');
 
     $('editor-title').textContent = base ? '용어 수정' : '용어 추가';
     $('editor-info').textContent = base ? [base.id, base.updatedAt && `마지막 수정 ${base.updatedAt.slice(0, 16)}`].filter(Boolean).join(' · ') : '용어ID는 저장할 때 자동으로 붙습니다.';

@@ -35,6 +35,10 @@
       </div>
       <nav class="tabs" aria-label="화면 고르기">
         <button type="button" value="terms" aria-current="page">용어 관리</button>
+        <button type="button" value="import">가져오기</button>
+        <button type="button" value="fields">항목·분야</button>
+        <button type="button" value="school">학교 정보</button>
+        <button type="button" value="reports">오류 신고</button>
         <button type="button" value="trash">휴지통</button>
         <button type="button" value="history">변경 기록</button>
       </nav>
@@ -78,6 +82,150 @@
           <h2 id="phone-title">휴대폰 미리보기</h2>
           <iframe id="phone-screen" src="preview.html" title="학생 휴대폰에서 보일 모습"></iframe>
         </aside>
+      </section>
+
+      <section id="import" class="page" aria-labelledby="import-title" hidden>
+        <header>
+          <h2 id="import-title">엑셀 가져오기</h2>
+          <p class="note">시작하기 직전에 시트를 자동으로 백업합니다. 사전에만 있는 용어는 지워지지 않습니다.</p>
+        </header>
+        <div id="import-setup">
+          <section class="step" aria-labelledby="import-1">
+            <h3 id="import-1">1. 표 넣기</h3>
+            <p>엑셀에서 제목 줄까지 포함해 복사한 뒤 아래 칸을 누르고 Ctrl+V로 붙여 넣으세요. CSV 파일을 골라도 됩니다.</p>
+            <div class="step-row">
+              <textarea id="import-paste" rows="2" aria-label="엑셀 표 붙여 넣기" placeholder="여기를 누르고 Ctrl+V" spellcheck="false"></textarea>
+              <label class="button file-button">CSV 파일 고르기<input id="import-file" type="file" accept=".csv,.tsv,.txt,text/csv,text/plain"></label>
+            </div>
+            <p id="import-source" class="message" role="status"></p>
+          </section>
+          <div id="import-steps" hidden>
+            <section class="step" aria-labelledby="import-2">
+              <h3 id="import-2">2. 열 짝짓기</h3>
+              <p>사전 항목마다 엑셀의 어느 열을 넣을지 확인하세요. 이름이 같으면 자동으로 맞춰 두었습니다.</p>
+              <table class="grid"><thead><tr><th>사전 항목</th><th>엑셀의 열</th><th>첫 줄의 내용</th></tr></thead><tbody id="import-columns"></tbody></table>
+              <p id="import-left" class="note"></p>
+            </section>
+            <section class="step" id="import-new" aria-labelledby="import-3" hidden>
+              <h3 id="import-3">새 분야 확인</h3>
+              <p>분야 시트에 없는 분야코드가 있습니다. 맞으면 이름을 확인하고 ‘추가’를 켜세요. 잘못 적은 코드이면 켜지 말고 엑셀에서 고치세요.</p>
+              <table class="grid"><thead><tr><th>추가</th><th>분야코드</th><th>분야 이름</th><th>색</th><th>용어 수</th></tr></thead><tbody id="import-codes"></tbody></table>
+              <button id="import-codes-all" class="button" type="button">모두 추가로 켜기</button>
+            </section>
+            <section class="step" aria-labelledby="import-4">
+              <h3 id="import-4">3. 미리보기</h3>
+              <p id="import-sum" role="status"></p>
+              <fieldset id="import-mode" class="choices">
+                <legend>이미 있는 용어는</legend>
+                <label><input type="radio" name="import-mode" value="skip" checked> 건너뛰기 (지금 사전의 내용을 그대로 둠)</label>
+                <label><input type="radio" name="import-mode" value="overwrite"> 덮어쓰기 (엑셀의 내용으로 바꿈. 빈 칸은 바꾸지 않음)</label>
+              </fieldset>
+              <label class="check"><input id="import-code-first" type="checkbox"> 분야 이름이 달라도 분야코드를 기준으로 가져오기</label>
+              <div id="import-groups" class="groups" role="group" aria-label="볼 줄 고르기"></div>
+              <table class="grid" hidden><thead><tr><th>엑셀 줄</th><th>영문</th><th>한글용어</th><th>분야코드</th><th id="import-about"></th></tr></thead><tbody id="import-rows"></tbody></table>
+              <button id="import-more" class="button" type="button" hidden>더 보기</button>
+            </section>
+            <div class="save-bar">
+              <button id="import-start" class="button button-main" type="button">가져오기</button>
+              <button id="import-reset" class="button" type="button">처음부터 다시</button>
+            </div>
+          </div>
+        </div>
+        <section id="import-work" class="step" aria-labelledby="import-state" hidden>
+          <h3 id="import-state"></h3>
+          <progress id="import-progress" max="1" value="0" aria-labelledby="import-state"></progress>
+          <p id="import-message" class="message" role="status"></p>
+          <table class="grid" hidden><thead><tr><th>엑셀 줄</th><th>용어</th><th>가져오지 못한 까닭</th></tr></thead><tbody id="import-failed"></tbody></table>
+          <div class="save-bar">
+            <button id="import-resume" class="button button-main" type="button" hidden>이어서 하기</button>
+            <button id="import-stop" class="button" type="button" hidden>그만두기</button>
+            <button id="import-again" class="button button-main" type="button" hidden>다른 표 가져오기</button>
+          </div>
+        </section>
+      </section>
+
+      <section id="fields" class="page" aria-label="항목·분야" hidden>
+        <form id="fields-form" class="step" aria-labelledby="fields-title">
+          <h2 id="fields-title">항목</h2>
+          <p class="note">항목을 끄면 화면에서만 사라지고 자료는 남습니다. 이름을 바꿔도 적어 둔 내용은 그대로 이어집니다.</p>
+          <table class="grid">
+            <thead><tr><th>순서</th><th>항목 이름</th><th>종류</th><th>사용</th><th>목록</th><th>상세</th><th>책</th><th>검색</th></tr></thead>
+            <tbody id="fields-rows"></tbody>
+          </table>
+          <button id="fields-add" class="button" type="button">항목 추가</button>
+          <div class="save-bar">
+            <button class="button button-main" type="submit">항목 저장</button>
+            <button class="button" type="reset">되돌리기</button>
+            <p id="fields-message" class="message" role="status"></p>
+          </div>
+        </form>
+        <form id="categories-form" class="step" aria-labelledby="categories-title">
+          <h2 id="categories-title">분야</h2>
+          <p class="note">분야코드를 바꾸면 그 분야의 용어도 함께 바뀝니다. 용어가 있는 분야는 지울 수 없습니다.</p>
+          <table class="grid">
+            <thead><tr><th>순서</th><th>분야코드</th><th>분야 이름</th><th>색</th><th>용어 수</th><th>삭제</th></tr></thead>
+            <tbody id="categories-rows"></tbody>
+          </table>
+          <button id="categories-add" class="button" type="button">분야 추가</button>
+          <div class="save-bar">
+            <button class="button button-main" type="submit">분야 저장</button>
+            <button class="button" type="reset">되돌리기</button>
+            <p id="categories-message" class="message" role="status"></p>
+          </div>
+        </form>
+      </section>
+
+      <section id="school" class="page page-narrow" aria-label="학교 정보" hidden>
+        <form id="school-form" class="step" aria-labelledby="school-form-title">
+          <h2 id="school-form-title">학교 정보</h2>
+          <p class="note">구글 시트에만 저장되고, 입장 코드를 넣은 학생에게만 보입니다.</p>
+          <label for="school-input-name">학교명</label>
+          <input id="school-input-name" name="name" type="text" maxlength="40" autocomplete="off">
+          <label for="school-input-title">사전 이름</label>
+          <input id="school-input-title" name="title" type="text" maxlength="30" autocomplete="off">
+          <label for="school-input-year">발행 연도</label>
+          <input id="school-input-year" name="year" type="text" maxlength="20" autocomplete="off">
+          <div class="save-bar">
+            <button class="button button-main" type="submit">학교 정보 저장</button>
+            <button class="button" type="reset">되돌리기</button>
+            <p id="school-message" class="message" role="status"></p>
+          </div>
+        </form>
+        <section class="step" aria-labelledby="logo-title">
+          <h2 id="logo-title">로고</h2>
+          <p class="note">PNG나 JPG만 쓸 수 있습니다. 배경이 투명하고 긴 변이 1200px 이상인 PNG가 가장 좋습니다.</p>
+          <p id="logo-box"><img id="logo-preview" alt="로고 미리보기" hidden><span id="logo-empty">등록한 로고가 없습니다.</span></p>
+          <p id="logo-size" class="note"></p>
+          <div class="save-bar">
+            <label class="button file-button">로고 파일 고르기<input id="logo-file" type="file" accept="image/png,image/jpeg"></label>
+            <button id="logo-save" class="button button-main" type="button" disabled>로고 저장</button>
+            <button id="logo-remove" class="button button-danger" type="button" hidden>로고 빼기</button>
+            <p id="logo-message" class="message" role="status"></p>
+          </div>
+        </section>
+        <form id="code-form" class="step" aria-labelledby="code-title">
+          <h2 id="code-title">학생 입장 코드 바꾸기</h2>
+          <p class="note">바꾸면 모든 학생이 새 코드를 입력해야 합니다. 학생의 학습 기록은 지워지지 않습니다. 지금 코드는 다시 볼 수 없습니다.</p>
+          <label for="code-input">새 입장 코드 (8자 이상)</label>
+          <input id="code-input" type="text" maxlength="100" autocomplete="off" autocapitalize="off" spellcheck="false">
+          <div class="save-bar">
+            <button class="button button-main" type="submit">입장 코드 바꾸기</button>
+            <p id="code-message" class="message" role="status"></p>
+          </div>
+        </form>
+      </section>
+
+      <section id="reports" class="page" aria-labelledby="reports-title" hidden>
+        <header>
+          <h2 id="reports-title">오류 신고</h2>
+          <p class="note">학생이 ‘틀린 내용 알리기’로 보낸 의견입니다.</p>
+          <label class="check"><input id="reports-all" type="checkbox"> 처리한 신고도 보기</label>
+        </header>
+        <p id="reports-message" class="message" role="status"></p>
+        <table hidden>
+          <thead><tr><th>신고일시</th><th>용어</th><th>의견</th><th>처리 상태</th><th>할 일</th></tr></thead>
+          <tbody id="reports-rows"></tbody>
+        </table>
       </section>
 
       <section id="trash" class="page" aria-labelledby="trash-title" hidden>

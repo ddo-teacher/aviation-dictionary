@@ -23,10 +23,29 @@ function parseCell(value) {
 
 class FakeSheet {
   constructor(name, google) {
-    Object.assign(this, { name, google, cells: [], maxRows: 1000, reads: 0, writes: 0, checkboxes: 0 });
+    Object.assign(this, { name, google, cells: [], maxRows: 1000, maxColumns: 26, reads: 0, writes: 0, checkboxes: 0 });
   }
   getName() { return this.name; }
   getMaxRows() { return this.maxRows; }
+  getMaxColumns() { return this.maxColumns; }
+  insertColumnsAfter(after, count) { check(after <= this.maxColumns, '없는 열'); this.maxColumns += count; }
+  // 'B2:B5' 같은 주소 여러 곳에 같은 값을 쓴다.
+  getRangeList(addresses) {
+    check(addresses.length > 0, '범위가 없음');
+    const ranges = addresses.map((address) => {
+      const [, from, first, to, last] = /^([A-Z]+)(\d+):([A-Z]+)(\d+)$/.exec(address);
+      check(from === to, '한 열만 흉내 냄');
+      const column = [...from].reduce((n, letter) => n * 26 + letter.charCodeAt(0) - 64, 0);
+      return [this.getRange(Number(first), column, last - first + 1, 1), last - first + 1];
+    });
+    return {
+      setValue: (value) => {
+        const { writes } = this;
+        for (const [range, rows] of ranges) range.setValues(Array.from({ length: rows }, () => [value]));
+        this.writes = writes + 1;
+      },
+    };
+  }
   insertRowsAfter(after, count) { check(after <= this.maxRows, '없는 줄'); this.maxRows += count; }
   deleteRows(row, count) {
     check(row >= 1 && count >= 1 && row + count - 1 <= this.maxRows, '없는 줄');
@@ -46,6 +65,7 @@ class FakeSheet {
   getRange(row, column, rows = 1, columns = 1) {
     check(row >= 1 && column >= 1 && rows >= 1 && columns >= 1, '범위가 올바르지 않음');
     check(row + rows - 1 <= this.maxRows, '시트의 줄 수를 넘음');
+    check(column + columns - 1 <= this.maxColumns, '시트의 열 수를 넘음');
     const at = (r, c) => this.cells[row - 1 + r]?.[column - 1 + c]?.value ?? '';
     const display = (value) => (typeof value === 'boolean' ? String(value).toUpperCase() : String(value));
     return {
@@ -63,7 +83,16 @@ class FakeSheet {
           for (let c = 0; c < target.length; c += 1) target[c] ??= { value: '' };
         });
       },
-      insertCheckboxes: () => { this.checkboxes += rows * columns; },
+      insertCheckboxes: () => {
+        this.checkboxes += rows * columns;
+        for (let r = 0; r < rows; r += 1) {
+          for (let c = 0; c < columns; c += 1) {
+            const line = (this.cells[row - 1 + r] ??= []);
+            if (typeof line[column - 1 + c]?.value !== 'boolean') line[column - 1 + c] = { value: false };
+            for (let i = 0; i < line.length; i += 1) line[i] ??= { value: '' };
+          }
+        }
+      },
     };
   }
   // ── 테스트에서 쓰는 도구 ──
@@ -156,6 +185,11 @@ function fakeDrive(clock) {
     const id = `folder-${folders.size + 1}`;
     const folder = {
       name, files: [], trashed: false,
+      createFile: (blob) => {
+        const file = addFile(blob.name, blob.getBytes(), blob.type);
+        folder.files.push(file);
+        return file;
+      },
       getId: () => id,
       isTrashed: () => folder.trashed,
       getFiles: () => {
@@ -261,7 +295,8 @@ export function createGoogle() {
     },
     Utilities: {
       getUuid: randomUUID,
-      newBlob: (text) => ({ getBytes: () => signed(toBuffer(text)) }),
+      newBlob: (value, type, name) => ({ type, name, getBytes: () => signed(toBuffer(value)) }),
+      base64Decode: (text) => signed(Buffer.from(text, 'base64')),
       base64Encode: (value) => toBuffer(value).toString('base64'),
       base64EncodeWebSafe: (value) => toBuffer(value).toString('base64').replace(/\+/g, '-').replace(/\//g, '_'),
       computeHmacSha256Signature: (value, key) => {
