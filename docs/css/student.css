@@ -1,0 +1,17 @@
+/* 학생 화면: 휴대폰 기준 */
+main { max-width: 720px; }
+
+.term-list { margin: 0; padding: 0; list-style: none; }
+
+.term {
+  margin-bottom: 8px;
+  padding: 12px 16px;
+  border-left: 4px solid var(--primary);
+  background: var(--card);
+}
+
+.term p { margin: 0; }
+.term-en { font: 700 1.1875rem/1.4 var(--font-en); }
+.term-ko { font-size: 1.0625rem; }
+.term-desc { font-size: 1rem; white-space: pre-line; }
+.term-meta { color: var(--text-sub); font: 0.8125rem/1.6 var(--font-code); }
