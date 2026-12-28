@@ -4,10 +4,11 @@
 //   wrong  : 오답 노트. 퀴즈에서 틀린 용어 → 틀린 시각
 //   recent : 최근 본 용어 → 본 시각
 //   days   : 공부한 날짜(한국 시간) → 그날 처음 공부한 시각
+//   quiz   : 최근 퀴즈 점수. 'last' 하나만 둔다 → { right, total, at }
 // 용어가 삭제되어도 기록은 남겨 둔다(휴지통에서 복구할 수 있으므로). 화면에서는 있는 용어만 보여 준다.
 import { koreanDate } from './data.js';
 
-export const RECORD_KINDS = ['stars', 'cards', 'wrong', 'recent', 'days'];
+export const RECORD_KINDS = ['stars', 'cards', 'wrong', 'recent', 'days', 'quiz'];
 const RECENT_LIMIT = 100;
 
 export const emptyRecords = () => Object.fromEntries(RECORD_KINDS.map((kind) => [kind, new Map()]));
@@ -30,6 +31,11 @@ export async function openRecords(store) {
     changes += 1;
     records[kind].delete(id);
     store.setRecord(kind, id, undefined).catch(console.warn);
+  }
+
+  function studied(at) {
+    const today = koreanDate(at);
+    if (!records.days.has(today)) set('days', today, at);
   }
 
   // 다른 창에서 바꾼 기록까지 다시 읽는다. 읽는 사이에 여기서 바꾼 것이 있으면 그대로 둔다.
@@ -68,9 +74,14 @@ export async function openRecords(store) {
     // 카드 하나를 마쳤다. 오늘을 공부한 날로 적는다.
     saveCard(id, card) {
       set('cards', id, card);
-      const today = koreanDate(card.at);
-      if (!records.days.has(today)) set('days', today, card.at);
+      studied(card.at);
     },
+    // 퀴즈 한 문제에 답했다. 틀린 용어는 오답 노트에 넣고, 오늘을 공부한 날로 적는다.
+    addAnswer(id, right, now = Date.now()) {
+      if (!right) set('wrong', id, now);
+      studied(now);
+    },
+    saveQuiz: (right, total, now = Date.now()) => set('quiz', 'last', { right, total, at: now }),
     all: () => records,
     reload,
     change,

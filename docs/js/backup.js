@@ -30,8 +30,16 @@ function readCard(value) {
   return right ? { step, rating, due, at } : null;
 }
 
+function readQuiz(value) {
+  if (!isObject(value)) return null;
+  const { right, total, at } = value;
+  const good = Number.isInteger(right) && Number.isInteger(total) && right >= 0 && total > 0 && right <= total && isTime(at);
+  return good ? { right, total, at } : null;
+}
+
 const readTime = (value) => (isTime(value) ? value : null);
-const READERS = { stars: readTime, wrong: readTime, recent: readTime, days: readTime, cards: readCard };
+const READERS = { stars: readTime, wrong: readTime, recent: readTime, days: readTime, cards: readCard, quiz: readQuiz };
+const NAMES = { days: isDate, quiz: (id) => id === 'last' }; // 나머지는 용어ID를 이름으로 쓴다.
 
 // 파일의 글을 읽어 { records, dropped }를 돌려준다. dropped는 모양이 잘못되어 뺀 기록 수이다.
 // 우리 기록 파일이 아니면 화면에 그대로 보여 줄 수 있는 말로 Error를 던진다.
@@ -52,7 +60,7 @@ export function readBackup(text) {
     const entries = isObject(file.records[kind]) ? Object.entries(file.records[kind]) : [];
     for (const [id, raw] of entries) {
       const value = READERS[kind](raw);
-      if (value !== null && (kind === 'days' ? isDate(id) : isId(id))) records[kind].set(id, value);
+      if (value !== null && (NAMES[kind] ?? isId)(id)) records[kind].set(id, value);
       else dropped += 1;
     }
   }

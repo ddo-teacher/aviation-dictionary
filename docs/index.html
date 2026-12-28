@@ -119,7 +119,68 @@
           </div>
         </div>
       </section>
-      <section id="quiz" class="coming" aria-label="퀴즈" hidden><p>퀴즈는 준비 중입니다.</p></section>
+      <section id="quiz" class="screen" aria-labelledby="quiz-title" hidden>
+        <header class="screen-head">
+          <h1 id="quiz-title">퀴즈</h1>
+          <button id="quiz-stop" class="head-button" type="button" hidden>그만하기</button>
+        </header>
+
+        <form id="quiz-setup" class="screen-body">
+          <fieldset>
+            <legend>유형</legend>
+            <div id="quiz-type" class="picks picks-column"></div>
+          </fieldset>
+          <div>
+            <label for="quiz-category" class="field-name">분야</label>
+            <select id="quiz-category" name="category"></select>
+          </div>
+          <fieldset>
+            <legend>문항 수</legend>
+            <div class="picks">
+              <label><input type="radio" name="count" value="10"><span>10문제</span></label>
+              <label><input type="radio" name="count" value="20"><span>20문제</span></label>
+              <label><input type="radio" name="count" value="30"><span>30문제</span></label>
+            </div>
+          </fieldset>
+          <div class="screen-end">
+            <p id="quiz-count" role="status"></p>
+            <button id="quiz-start" class="button button-main" type="submit">시작하기</button>
+          </div>
+        </form>
+
+        <div id="quiz-play" hidden>
+          <div id="quiz-scroller">
+            <p id="quiz-place" tabindex="-1"></p>
+            <div id="quiz-prompts"></div>
+            <div id="quiz-options"></div>
+            <form id="quiz-write" hidden>
+              <label id="quiz-input-name" for="quiz-input" class="field-name"></label>
+              <input id="quiz-input" type="text" lang="en" maxlength="200" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="done">
+              <div id="quiz-write-buttons">
+                <button id="quiz-skip" class="button" type="button">모르겠어요</button>
+                <button class="button button-main" type="submit">답 확인</button>
+              </div>
+            </form>
+            <div id="quiz-explain"></div>
+          </div>
+          <div class="quiz-end">
+            <p id="quiz-verdict" role="status"></p>
+            <button id="quiz-next" class="button button-main" type="button" hidden>다음 문제</button>
+          </div>
+        </div>
+
+        <div id="quiz-done" class="screen-body" hidden>
+          <div>
+            <h2 id="quiz-score" tabindex="-1"></h2>
+            <p id="quiz-note"></p>
+          </div>
+          <ul id="quiz-wrong"></ul>
+          <div class="screen-end">
+            <button id="quiz-again" class="button button-main" type="button"></button>
+            <button id="quiz-back" class="button" type="button">새 퀴즈 고르기</button>
+          </div>
+        </div>
+      </section>
       <section id="mine" class="screen" aria-labelledby="mine-title" hidden>
         <header class="screen-head">
           <h1 id="mine-title">내 단어장</h1>
@@ -129,6 +190,7 @@
           <dl class="numbers">
             <div><dt>연속 학습일</dt><dd id="mine-streak"></dd></div>
             <div><dt>외운 용어</dt><dd id="mine-known"></dd></div>
+            <div><dt>최근 퀴즈 점수</dt><dd id="mine-quiz"></dd></div>
           </dl>
           <div class="picks" role="group" aria-label="모아 보기">
             <label><input type="radio" name="mine-kind" value="stars" checked><span>별표 <b data-count="stars"></b></span></label>
@@ -204,7 +266,7 @@
 
   <dialog id="clear" aria-labelledby="clear-title">
     <h2 id="clear-title">내 기록을 모두 지울까요?</h2>
-    <p>별표, 암기 기록, 오답 노트, 최근 본 용어, 연속 학습일이 지워지고 되돌릴 수 없습니다. 용어 자료는 지워지지 않습니다.</p>
+    <p>별표, 암기 기록, 오답 노트, 최근 본 용어, 연속 학습일, 퀴즈 점수가 지워지고 되돌릴 수 없습니다. 용어 자료는 지워지지 않습니다.</p>
     <button class="button" type="button" data-close>취소</button>
     <button id="clear-yes" class="button button-danger" type="button">모두 지우기</button>
   </dialog>

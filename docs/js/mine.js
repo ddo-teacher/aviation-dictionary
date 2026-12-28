@@ -37,6 +37,8 @@ export function createMineScreen({ records, onReplaced, onCleared }) {
     const known = records.entries('cards').filter(([id, card]) => card.rating === 'know' && dictionary.byId.has(id));
     $('mine-streak').textContent = `${streak((date) => records.has('days', date), koreanDate())}일`;
     $('mine-known').textContent = `${known.length.toLocaleString('ko-KR')}개`;
+    const quiz = records.get('quiz', 'last');
+    $('mine-quiz').textContent = quiz ? `${quiz.right} / ${quiz.total}` : '없음';
     for (const place of document.querySelectorAll('[data-count]')) {
       place.textContent = termsOf(place.dataset.count).length.toLocaleString('ko-KR');
     }
@@ -89,8 +91,8 @@ export function createMineScreen({ records, onReplaced, onCleared }) {
       say(error instanceof DOMException ? '파일을 읽지 못했습니다. 다시 골라 주세요.' : error.message);
       return;
     }
-    const { stars, cards, wrong, days } = incoming.records;
-    $('import-summary').textContent = `별표 ${stars.size}개, 암기 기록 ${cards.size}개, 오답 노트 ${wrong.size}개, 학습일 ${days.size}일이 들어 있습니다.`
+    const { stars, cards, wrong, days, quiz } = incoming.records;
+    $('import-summary').textContent = `별표 ${stars.size}개, 암기 기록 ${cards.size}개, 오답 노트 ${wrong.size}개, 학습일 ${days.size}일${quiz.size ? ', 최근 퀴즈 점수가' : '이'} 들어 있습니다.`
       + (incoming.dropped ? ` 읽을 수 없는 기록 ${incoming.dropped}개는 뺐습니다.` : '');
     $('import').showModal();
   });

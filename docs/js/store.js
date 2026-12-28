@@ -4,7 +4,7 @@
 import { RECORD_KINDS, emptyRecords } from './records.js';
 
 const DB_NAME = 'aviation-dictionary';
-const DB_VERSION = 2; // 1: 별표만 있던 때, 2: 암기 기록·오답 노트·최근 본 용어·학습일 추가
+const DB_VERSION = 3; // 1: 별표만 있던 때, 2: 암기 기록·오답 노트·최근 본 용어·학습일 추가, 3: 퀴즈 점수 추가
 
 const result = (request) => new Promise((resolve, reject) => {
   request.onsuccess = () => resolve(request.result);
