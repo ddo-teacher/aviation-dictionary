@@ -1,5 +1,6 @@
 // 저장된 자료를 화면에서 쓰기 좋은 모양으로 바꾼다.
 import { SAMPLE_DATA } from './sample-data.js';
+import { simplify } from './search.js';
 
 const OTHER_COLOR = '#52616F';
 
@@ -10,11 +11,20 @@ export function sampleDictionary(apiUrl) {
 
 // 용어를 { id, en, ko, … } 모양으로 바꾼다. 이름은 서버가 보낸 항목ID를 그대로 쓴다.
 export function makeDictionary({ school, fields, categories, terms }) {
-  return {
-    school,
-    fields,
-    categories,
-    terms: terms.rows.map((row) => Object.fromEntries(terms.fields.map((id, i) => [id, String(row[i] ?? '')]))),
+  const list = terms.rows.map((row) => Object.fromEntries(terms.fields.map((id, i) => [id, String(row[i] ?? '')])));
+  return { school, fields, categories, terms: list, byId: new Map(list.map((term) => [term.id, term])) };
+}
+
+// 관련 용어에 적힌 글(용어ID, 영문, 한글용어, 약어)로 용어를 찾는 함수를 만든다.
+export function createTermFinder({ terms }) {
+  let names = null; // 처음 필요할 때 만든다.
+  return (name) => {
+    if (!names) {
+      names = new Map();
+      const add = (text, term) => { if (text && !names.has(simplify(text))) names.set(simplify(text), term); };
+      for (const id of ['id', 'en', 'ko', 'abbr']) for (const term of terms) add(term[id], term);
+    }
+    return names.get(simplify(name)) ?? null;
   };
 }
 

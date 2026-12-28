@@ -16,7 +16,7 @@
 |-|-|
 | `docs/` | GitHub Pages로 공개되는 화면. 학생 `index.html`, 교사 `admin.html` |
 | `docs/config.js` | 서버 주소 `API_URL`만 둔다. 비어 있으면 예시 용어로 동작한다 |
-| `docs/js/` | 시작점 `student.js`, 찾기 `find.js`, 검색 `search.js`, 입장·자료 갱신 `session.js`, 서버 요청 `api.js`, 기기 저장 `store.js`, 보이는 줄만 그리는 목록 `virtual-list.js` |
+| `docs/js/` | 시작점 `student.js`, 찾기 `find.js`, 검색 `search.js`, 암기 `cards.js`, 복습 간격 계산 `review.js`, 내 단어장 `mine.js`, 학습 기록 `records.js`, 기록 파일 `backup.js`, 입장·자료 갱신 `session.js`, 서버 요청 `api.js`, 기기 저장 `store.js`, 보이는 줄만 그리는 목록 `virtual-list.js` |
 | `docs/js/sample-data.js` | 직접 지은 예시 용어 10개. 실제 자료로 바꾸지 않는다 |
 | `server/Server.gs` | 서버 코드. 전역에는 `const App` 하나만 둔다 |
 | `loader/Loader.gs` | Apps Script에 붙여 넣는 코드 |
@@ -24,6 +24,7 @@
 
 ## 알아 둘 점
 
+- 학습 기록은 용어ID로 기기에만 저장하고 서버로 보내지 않는다. 종류를 늘릴 때는 `records.js`의 `RECORD_KINDS`, `backup.js`의 `READERS`, `store.js`의 `DB_VERSION`을 함께 고친다.
 - `PRD.md`의 코드에는 마크다운 때문에 역슬래시가 더 들어 있다(`CODE\_URL`, `'\\nreturn App;'`). 실제 코드는 `CODE_URL`, `'\nreturn App;'`이다. Loader는 `loader/Loader.gs`를 기준으로 한다.
 - 이미지는 `docs/icons/`에만 두고, `tests/helpers/repo-check.js`의 `ALLOWED_ICONS`에 경로를 적어야 검사를 통과한다. 로고는 허용 목록에 넣지 않는다.
 - 학교 이름 검사는 한글 이름 형태만 찾는다. 영문 이름, 약칭, 띄어 쓴 이름, 그림 속 글자는 찾지 못하므로 커밋 전에 직접 확인한다.

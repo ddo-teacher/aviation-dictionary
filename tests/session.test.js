@@ -48,7 +48,7 @@ async function entered() {
   const { session } = start(world);
   await session.open();
   await session.enter(CODE);
-  await world.store.setStar('T00001', true);
+  await world.store.setRecord('stars', 'T00001', 1);
   world.net.calls.length = 0;
   return world;
 }
@@ -126,7 +126,7 @@ test('입장 코드가 바뀌면 용어와 학교 정보를 지우고 새 코드
   await session.open();
   assert.deepEqual(log, [['dictionary', ['Lift']], ['askCode', true]]);
   assert.deepEqual(await world.store.load(), { key: null, dictionary: null });
-  assert.deepEqual(await world.store.stars(), ['T00001']);
+  assert.deepEqual([...(await world.store.loadRecords()).stars.keys()], ['T00001']);
 
   await assert.rejects(session.enter(CODE), { code: 'wrong_code' });
   await session.enter('enter-test-2');

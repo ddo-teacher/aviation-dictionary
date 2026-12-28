@@ -142,8 +142,8 @@ body { overflow: hidden; }
 .has-rail #today, .has-rail #count, .has-rail #term-list { margin-right: 48px; }
 
 /* ── 용어 한 줄 ── */
-#term-list { position: relative; list-style: none; }
-#term-list .term { position: absolute; left: 0; width: 100%; }
+.term-list { position: relative; list-style: none; }
+.term-list .term { position: absolute; left: 0; width: 100%; }
 .term { position: relative; border-bottom: 1px solid var(--line); background: var(--card); }
 .term-head {
   display: flex;
@@ -190,6 +190,95 @@ body { overflow: hidden; }
 .term-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
 body:not(.can-speak) .only-speak { display: none; }
 
+/* ── 암기와 내 단어장의 틀 ── */
+.screen { display: flex; flex-direction: column; height: 100%; max-width: 720px; margin: 0 auto; }
+.screen-head { flex: none; display: flex; align-items: center; justify-content: space-between; min-height: 3rem; padding-left: 14px; background: var(--primary); color: #FFFFFF; }
+.screen-head h1 { font-size: 1.125rem; }
+.head-button { min-height: 48px; padding: 0 14px; border: 0; background: none; font-size: 0.9375rem; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+.screen-head :focus-visible { outline-color: #FFFFFF; }
+.screen-body { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 20px; padding: 16px 14px 14px; overflow-y: auto; }
+.screen-body > * { flex: none; }
+.screen-body fieldset { min-width: 0; border: 0; }
+.screen-body legend, .field-name { display: block; margin-bottom: 6px; padding: 0; font-weight: 700; }
+.screen-end { display: grid; gap: 8px; margin-top: auto; }
+#cards-range { width: 100%; min-height: 48px; padding: 0 10px; border: 1px solid var(--text-sub); border-radius: 6px; background: var(--card); font-size: 1rem; text-overflow: ellipsis; }
+
+/* 하나만 고르는 버튼 묶음 */
+.picks { display: flex; gap: 8px; }
+.picks-column { flex-direction: column; }
+.picks label { position: relative; flex: 1; display: flex; cursor: pointer; }
+.picks input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.picks span { flex: 1; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; column-gap: 5px; min-height: 48px; padding: 4px 6px; border: 1px solid var(--line); border-radius: 6px; background: var(--card); line-height: 1.3; text-align: center; }
+.picks input:checked + span { border-color: var(--primary); background: var(--primary); color: #FFFFFF; font-weight: 700; }
+.picks input:focus-visible + span { outline: 3px solid var(--link); outline-offset: 2px; }
+
+.numbers { display: flex; flex-wrap: wrap; gap: 8px 24px; }
+.numbers dt { color: var(--text-sub); font-size: 0.8125rem; }
+.numbers dd { font-size: 1.5rem; font-weight: 700; line-height: 1.3; }
+#cards-done-title { font-size: 1.25rem; outline: none; }
+#cards-result { flex-direction: column; gap: 0; }
+#cards-result div { display: flex; align-items: center; justify-content: space-between; min-height: 48px; border-bottom: 1px solid var(--line); }
+#cards-result dt { color: var(--text); font-size: 1rem; }
+#cards-result dd { font-size: 1.125rem; }
+
+/* ── 암기 카드 ── */
+#cards-play { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; }
+#card-stage { flex: 1; min-height: 0; perspective: 1200px; }
+.card, .card-inner { height: 100%; }
+/* 위아래로 움직이면 브라우저가 글을 내리고, 옆으로 움직이면 카드를 넘긴다. */
+.card, .card * { touch-action: pan-y pinch-zoom; }
+.card { border-radius: 8px; cursor: pointer; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+.card:focus-visible { outline-offset: 2px; }
+.card-inner { position: relative; transform-style: preserve-3d; transition: transform 0.3s; }
+.is-flipped .card-inner { transform: rotateY(180deg); }
+.card-face {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 14px 16px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--category);
+  border-radius: 8px;
+  background: var(--card);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.card-face:last-child { transform: rotateY(180deg); }
+.card-face[aria-hidden='true'] { pointer-events: none; }
+.card-category { color: var(--text-sub); font-size: 0.8125rem; }
+.card-words { display: grid; gap: 10px; margin: auto 0; padding: 12px 0; text-align: center; }
+.card-en { font: 700 1.625rem/1.35 var(--font-en); }
+.card-ko { font-size: 1.625rem; font-weight: 700; line-height: 1.4; }
+.card-abbr { font: 400 2.25rem/1.3 var(--font-code); }
+.card-long { margin-top: 6px; padding-top: 14px; border-top: 1px solid var(--line); font-size: 1rem; text-align: left; white-space: pre-line; }
+
+.card-moves { flex: none; display: flex; align-items: center; justify-content: space-between; }
+#card-place { font-size: 0.9375rem; }
+.card-answer { flex: none; display: grid; align-items: center; min-height: 4rem; }
+#card-hint { color: var(--text-sub); text-align: center; }
+#card-ratings { display: flex; gap: 8px; }
+#card-ratings button { flex: 1; min-width: 0; min-height: 4rem; padding: 4px; border: 2px solid var(--rating); border-radius: 6px; background: var(--card); line-height: 1.4; cursor: pointer; }
+#card-ratings [value='no'] { --rating: var(--wrong); }
+#card-ratings [value='unsure'] { --rating: var(--accent); }
+#card-ratings [value='know'] { --rating: var(--correct); }
+#card-ratings b, #card-ratings span { display: block; }
+#card-ratings span { color: var(--text-sub); font-size: 0.8125rem; }
+#card-ratings [aria-pressed='true'] { box-shadow: inset 0 0 0 3px var(--rating); }
+
+@media (prefers-reduced-motion: reduce) {
+  .card-inner { transition: none; }
+}
+
+/* ── 내 단어장 ── */
+#mine-scroller { flex: 1; min-height: 0; overflow-y: auto; overflow-anchor: none; overscroll-behavior: contain; }
+#mine-scroller .numbers { padding: 14px; }
+#mine-scroller .picks { padding: 0 14px 14px; }
+#mine-scroller .picks span { font-size: 0.9375rem; }
+#mine-empty { padding: 24px 14px; color: var(--text-sub); text-align: center; }
+
 /* ── 옆면 바로가기 ── */
 #rail { display: none; }
 .has-rail #rail {
@@ -235,6 +324,9 @@ dialog legend { font-weight: 700; }
 dialog fieldset label { display: flex; align-items: center; gap: 10px; min-height: 48px; cursor: pointer; }
 dialog input[type='radio'] { width: 1.25rem; height: 1.25rem; accent-color: var(--link); }
 dialog .button { width: 100%; margin-top: 8px; }
+.button-danger { border-color: var(--wrong); color: var(--wrong); }
+.button-note { color: var(--text-sub); font-size: 0.8125rem; }
+#records-message { min-height: 1.6em; margin-top: 8px; }
 #report-term { margin-bottom: 12px; color: var(--text-sub); }
 #report-form label { font-weight: 700; }
 #report-text { display: block; width: 100%; margin-top: 4px; padding: 10px; border: 1px solid var(--text-sub); border-radius: 6px; background: var(--bg); font-size: 1rem; resize: vertical; }

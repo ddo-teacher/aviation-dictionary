@@ -6,7 +6,7 @@ import { speak } from './speech.js';
 
 const MAIN = ['en', 'ko', 'abbr', 'category', 'categoryCode'];
 
-// actions: { toggleStar(term), isStarred(id), report(term) 또는 null, goTo(term), findTerm(글) }
+// actions: { toggleStar(term), isStarred(id), opened(term), report(term) 또는 null, goTo(term), findTerm(글) }
 export function createTermView(dictionary, actions) {
   const inList = dictionary.fields.filter((f) => f.list && f.type !== '그림 주소');
   const shows = (id) => inList.some((f) => f.id === id);
@@ -89,8 +89,11 @@ export function createTermView(dictionary, actions) {
     const mark = make('span', { class: 'star-mark', 'data-mark': term.id }, icon('star'));
     mark.hidden = !actions.isStarred(term.id);
     const head = make('button', { class: 'term-head', type: 'button', 'aria-expanded': 'false' }, summary(term), mark, icon('open'));
-    head.addEventListener('click', onToggle);
     const element = make(tag, { class: 'term', 'data-id': term.id }, head);
+    head.addEventListener('click', () => {
+      onToggle();
+      if (element.classList.contains('is-open')) actions.opened(term); // 최근 본 용어
+    });
     element.style.setProperty('--category', categoryOf(dictionary, term).color); // 왼쪽 색 띠
     return element;
   }
