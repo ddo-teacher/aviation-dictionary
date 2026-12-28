@@ -16,6 +16,7 @@
 |-|-|
 | `docs/` | GitHub Pages로 공개되는 화면. 학생 `index.html`, 교사 `admin.html` |
 | `docs/config.js` | 서버 주소 `API_URL`만 둔다. 비어 있으면 예시 용어로 동작한다 |
+| `docs/js/` | 시작점 `student.js`, 찾기 `find.js`, 검색 `search.js`, 입장·자료 갱신 `session.js`, 서버 요청 `api.js`, 기기 저장 `store.js`, 보이는 줄만 그리는 목록 `virtual-list.js` |
 | `docs/js/sample-data.js` | 직접 지은 예시 용어 10개. 실제 자료로 바꾸지 않는다 |
 | `server/Server.gs` | 서버 코드. 전역에는 `const App` 하나만 둔다 |
 | `loader/Loader.gs` | Apps Script에 붙여 넣는 코드 |

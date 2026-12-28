@@ -1,36 +1,201 @@
-// 학생 화면의 시작점. 지금은 예시 용어를 보여 주기만 한다.
+// 학생 화면의 시작점. 어느 화면을 보여 줄지 정하고 입장, 탭, 오류 신고 창을 맡는다.
 import { API_URL } from '../config.js';
-import { getDictionary } from './data.js';
+import { createApi } from './api.js';
+import { sampleDictionary } from './data.js';
+import { icon } from './dom.js';
+import { createFindScreen } from './find.js';
+import { createSession } from './session.js';
+import { startSettings } from './settings.js';
+import { startSpeech } from './speech.js';
+import { openStore } from './store.js';
 
-function textLine(className, text) {
-  const line = document.createElement('p');
-  line.className = className;
-  line.textContent = text; // 자료는 항상 글자로만 넣는다.
-  return line;
+const $ = (id) => document.getElementById(id);
+const CHECK_AGAIN = 10 * 60 * 1000; // 앱으로 돌아왔을 때 10분이 지났으면 새 자료가 있는지 확인한다.
+
+for (const place of document.querySelectorAll('[data-icon]')) place.prepend(icon(place.dataset.icon));
+startSettings($('settings'));
+startSpeech();
+
+// ── 화면 바꾸기 ───────────────────────────────────────────
+
+// name: wait(기다리는 중), enter(입장), app(사전)
+function showScreen(name) {
+  for (const id of ['wait', 'enter', 'app']) $(id).hidden = id !== name;
 }
 
-function termItem(term, category) {
-  const item = document.createElement('li');
-  item.className = 'term';
-  item.style.borderLeftColor = category.color;
-  item.append(
-    textLine('term-en', term.en),
-    textLine('term-ko', term.ko),
-    textLine('term-meta', [term.abbr, category.code, category.name].filter(Boolean).join(' · ')),
-    textLine('term-desc', term.description),
-  );
-  return item;
+function showWait(text, canRetry) {
+  $('wait-text').textContent = text;
+  $('wait-retry').hidden = !canRetry;
+  showScreen('wait');
 }
 
-const { data } = getDictionary(API_URL);
-const notice = document.getElementById('notice');
+const sample = sampleDictionary(API_URL);
+const store = await openStore();
+const find = createFindScreen({ store, openReport: sample ? null : openReport });
+await find.start();
 
-if (data) {
-  const categories = new Map(data.categories.map((c) => [c.code, c]));
-  document.getElementById('term-list').append(
-    ...data.terms.map((term) => termItem(term, categories.get(term.categoryCode))),
-  );
-  notice.textContent = `예시 용어 ${data.terms.length}개를 보여 주고 있습니다.`;
+let failed = false;
+let checkedAt = 0;
+
+const session = sample ? null : createSession({
+  api: createApi(API_URL),
+  store,
+  view: {
+    askCode(rejected) {
+      find.clear();
+      for (const dialog of document.querySelectorAll('dialog[open]')) dialog.close();
+      $('report-text').value = '';
+      $('report-term').textContent = '';
+      $('notice').hidden = true;
+      $('enter-message').textContent = rejected ? '입장 코드가 바뀌었습니다. 새 코드를 입력해 주세요.' : '';
+      showScreen('enter');
+      $('code').focus();
+    },
+    showLoading: () => showWait('용어를 받고 있습니다. 처음 한 번은 시간이 조금 걸립니다.', false),
+    showDictionary(saved) {
+      showScreen('app');
+      find.show(saved);
+    },
+    showProblem(error, hasDictionary) {
+      failed = error !== null;
+      checkedAt = Date.now();
+      if (!hasDictionary) {
+        showWait(error.message, true);
+        return;
+      }
+      $('notice').hidden = !failed;
+      if (failed) $('notice-text').textContent = `${error.message} 저장된 용어를 보여 주고 있습니다.`;
+    },
+  },
+});
+
+async function refresh(button) {
+  button.disabled = true;
+  await session.refresh().finally(() => { button.disabled = false; });
+}
+$('notice-retry').addEventListener('click', () => refresh($('notice-retry')));
+$('wait-retry').addEventListener('click', () => refresh($('wait-retry')));
+
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState !== 'visible') return;
+  find.newDay();
+  if (session && Date.now() - checkedAt > CHECK_AGAIN) session.refresh();
+});
+window.addEventListener('online', () => { if (failed) session?.refresh(); });
+
+// ── 입장 ──────────────────────────────────────────────────
+
+$('enter-form').addEventListener('submit', async (event) => {
+  event.preventDefault();
+  if ($('enter-button').disabled) return;
+  const code = $('code').value.trim();
+  if (!code) {
+    $('enter-message').textContent = '입장 코드를 입력해 주세요.';
+    return;
+  }
+  $('enter-button').disabled = true;
+  $('enter-message').textContent = '확인하고 있습니다.';
+  try {
+    await session.enter(code);
+    $('code').value = '';
+  } catch (error) {
+    $('enter-message').textContent = enterProblem(error);
+    $('code').focus();
+  } finally {
+    $('enter-button').disabled = false;
+  }
+});
+
+// 코드가 틀린 것과 연결이 안 된 것을 분명히 구분해 알린다.
+function enterProblem(error) {
+  switch (error.code) {
+    case 'wrong_code': return '입장 코드가 맞지 않습니다. 대문자와 소문자까지 확인해 주세요.';
+    case 'offline': return '서버에 연결하지 못해 코드를 확인하지 못했습니다. 인터넷 연결을 확인해 주세요.';
+    case 'code_not_set': return '아직 입장 코드가 정해지지 않았습니다. 선생님께 알려 주세요.';
+    case 'too_many': return `틀린 코드가 너무 많이 들어왔습니다. ${error.retryAfter || 60}초 뒤에 다시 해 주세요.`;
+    default: return error.message || '문제가 생겼습니다. 잠시 뒤 다시 해 주세요.';
+  }
+}
+
+// ── 탭 ────────────────────────────────────────────────────
+
+const tabs = [...document.querySelectorAll('.tabs button')];
+for (const tab of tabs) {
+  tab.addEventListener('click', () => {
+    const now = tabs.find((t) => t.hasAttribute('aria-current'));
+    if (now === tab) {
+      if (tab.value === 'find') find.toTop();
+      return;
+    }
+    if (now.value === 'find') find.leave();
+    now.removeAttribute('aria-current');
+    tab.setAttribute('aria-current', 'page');
+    for (const t of tabs) $(t.value).hidden = t !== tab;
+    if (tab.value === 'find') find.enter();
+  });
+}
+
+// ── 설정 창과 오류 신고 창 ─────────────────────────────────
+
+$('open-settings').addEventListener('click', () => $('settings').showModal());
+for (const button of document.querySelectorAll('[data-close]')) {
+  button.addEventListener('click', () => button.closest('dialog').close());
+}
+
+let reportTerm = null;
+
+function openReport(term) {
+  if (reportTerm?.id !== term.id) $('report-text').value = ''; // 같은 용어면 쓰던 글을 남겨 둔다.
+  reportTerm = term;
+  $('report-term').textContent = [term.en, term.ko].filter(Boolean).join(' · ');
+  $('report-message').textContent = '';
+  $('report-form').hidden = false;
+  countReport();
+  $('report').showModal();
+}
+
+function countReport() {
+  $('report-count').textContent = `${$('report-text').value.length} / 200`;
+}
+$('report-text').addEventListener('input', countReport);
+
+$('report-form').addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const button = $('report-send');
+  const text = $('report-text').value.trim();
+  if (button.disabled) return;
+  if (!text) {
+    $('report-message').textContent = '어디가 틀렸는지 적어 주세요.';
+    return;
+  }
+  button.disabled = true;
+  $('report-message').textContent = '보내고 있습니다.';
+  const { id } = reportTerm;
+  let message = '보냈습니다. 알려 주어서 고맙습니다.';
+  let sent = true;
+  try {
+    await session.report(id, text);
+  } catch (error) {
+    sent = false;
+    message = error.code === 'timeout'
+      ? '보내졌는지 확인하지 못했습니다. 인터넷 연결을 확인해 주세요.'
+      : error.message || '보내지 못했습니다. 잠시 뒤 다시 해 주세요.';
+  } finally {
+    button.disabled = false;
+  }
+  if (reportTerm.id !== id) return; // 그 사이에 다른 용어의 창을 열었다.
+  if (sent) {
+    $('report-text').value = '';
+    $('report-form').hidden = true;
+  }
+  $('report-message').textContent = message;
+});
+
+// ── 시작 ──────────────────────────────────────────────────
+
+if (sample) {
+  showScreen('app');
+  find.show(sample);
 } else {
-  notice.textContent = '서버에서 용어를 받아 오는 기능은 아직 준비 중입니다.';
+  await session.open();
 }

@@ -1,17 +1,242 @@
-/* 학생 화면: 휴대폰 기준 */
-main { max-width: 720px; }
+/* 학생 화면: 휴대폰 기준. 크기는 '큰 글자' 설정을 따라 커지도록 rem으로 적는다(1rem = 16px). */
+:root[data-size='large'] { font-size: 125%; }
 
-.term-list { margin: 0; padding: 0; list-style: none; }
+html, body { height: 100%; }
+body { overflow: hidden; }
 
-.term {
-  margin-bottom: 8px;
-  padding: 12px 16px;
-  border-left: 4px solid var(--primary);
-  background: var(--card);
+.icon {
+  flex: none;
+  width: 1.5rem;
+  height: 1.5rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
-.term p { margin: 0; }
-.term-en { font: 700 1.1875rem/1.4 var(--font-en); }
-.term-ko { font-size: 1.0625rem; }
-.term-desc { font-size: 1rem; white-space: pre-line; }
-.term-meta { color: var(--text-sub); font: 0.8125rem/1.6 var(--font-code); }
+/* ── 버튼 ── */
+.button, .icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 48px;
+  min-height: 48px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--card);
+  cursor: pointer;
+}
+.button { padding: 8px 14px; font-size: 1rem; }
+.button .icon { width: 1.25rem; height: 1.25rem; }
+.button:disabled { opacity: 0.6; }
+.button-main { border-color: var(--primary); background: var(--primary); color: #FFFFFF; font-weight: 700; }
+.icon-button { border: 0; background: none; }
+
+/* ── 기다리는 화면과 입장 화면 ── */
+.center-screen {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 24px;
+  max-width: 420px;
+  height: 100%;
+  margin: 0 auto;
+  padding: 24px;
+  overflow-y: auto;
+}
+.center-screen h1 { font-size: 1.75rem; line-height: 1.3; }
+#enter-form { display: grid; gap: 8px; }
+#enter-form label { font-weight: 700; }
+#code {
+  width: 100%;
+  min-height: 56px;
+  padding: 8px 14px;
+  border: 1px solid var(--text-sub);
+  border-radius: 6px;
+  background: var(--card);
+  font-size: 1.25rem;
+}
+#enter-message { min-height: 3.2em; }
+
+/* ── 사전 화면의 틀 ── */
+#app { display: flex; flex-direction: column; height: 100vh; height: 100dvh; }
+#app main { position: relative; flex: 1; min-height: 0; }
+#find { position: relative; height: 100%; max-width: 720px; margin: 0 auto; }
+#find-scroller { height: 100%; overflow-y: auto; overflow-anchor: none; overscroll-behavior: contain; }
+
+.coming { display: grid; place-items: center; height: 100%; padding: 24px; color: var(--text-sub); text-align: center; }
+
+.tabs { display: flex; border-top: 1px solid var(--line); background: var(--card); padding-bottom: env(safe-area-inset-bottom); }
+.tabs button {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 56px;
+  padding: 4px 0;
+  border: 0;
+  border-top: 3px solid transparent;
+  background: none;
+  color: var(--text-sub);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  cursor: pointer;
+}
+.tabs [aria-current] { border-top-color: var(--link); color: var(--link); font-weight: 700; }
+
+/* ── 위쪽: 학교 정보와 검색창 ── */
+#find-top { --folded: 0rem; position: sticky; top: calc(var(--folded) * -1); z-index: 2; border-bottom: 1px solid var(--line); background: var(--bg); }
+
+/* 로고가 있으면 위쪽이 넓다가, 내려 보면 --folded만큼 화면 밖으로 밀려 작아진다. */
+.school {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  height: calc(3rem + var(--folded));
+  padding-left: 14px;
+  background: var(--primary);
+  color: #FFFFFF;
+}
+#find-top.has-logo { --folded: 2.5rem; }
+#school-logo { align-self: flex-end; height: 4.5rem; max-width: 7rem; margin: 0 0 0.5rem; padding: 4px; border-radius: 4px; background: #FFFFFF; object-fit: contain; }
+.school-text { flex: 1; min-width: 0; height: 3rem; display: flex; align-items: center; gap: 10px; }
+.school-text > * { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+#school-title { flex: none; max-width: 100%; font-size: 1.125rem; }
+#school-name { font-size: 0.875rem; }
+.has-logo:not(.is-small) .school-text { flex-direction: column; align-items: flex-start; justify-content: center; gap: 0; height: 5.5rem; }
+.has-logo:not(.is-small) .school-text > * { max-width: 100%; }
+.has-logo:not(.is-small) #school-title { font-size: 1.25rem; }
+.has-logo.is-small #school-logo { height: 2.25rem; max-width: 4rem; margin-bottom: 0.375rem; padding: 2px; }
+
+.search { position: relative; display: flex; align-items: center; margin: 8px 8px 0; }
+.search-icon { position: absolute; left: 12px; display: flex; color: var(--text-sub); pointer-events: none; }
+#query {
+  flex: 1;
+  min-width: 0;
+  height: 3rem;
+  padding: 0 48px 0 44px;
+  border: 1px solid var(--text-sub);
+  border-radius: 6px;
+  background: var(--card);
+  font-size: 1.0625rem;
+  appearance: none;
+}
+#query::-webkit-search-cancel-button { display: none; }
+#query::placeholder { color: var(--text-sub); opacity: 1; }
+#clear-query { position: absolute; right: 0; }
+
+.choices { display: flex; gap: 8px; padding: 4px 8px; }
+.choices select { flex: 1; min-width: 0; height: 3rem; padding: 0 8px; border: 0; border-radius: 6px; background: transparent; font-size: 0.9375rem; text-overflow: ellipsis; cursor: pointer; }
+.choices option { background: var(--card); color: var(--text); }
+
+/* ── 연결 안내와 오늘의 용어 ── */
+.notice { display: flex; align-items: center; gap: 8px; padding: 8px 14px; border-left: 4px solid var(--accent); background: var(--card); font-size: 0.875rem; }
+.notice span { flex: 1; }
+.notice .button { flex: none; font-size: 0.875rem; }
+#today { padding-top: 12px; }
+#today h2 { padding: 0 14px 4px; font-size: 0.9375rem; }
+#count { padding: 12px 14px 6px; color: var(--text-sub); font-size: 0.875rem; }
+.has-rail #today, .has-rail #count, .has-rail #term-list { margin-right: 48px; }
+
+/* ── 용어 한 줄 ── */
+#term-list { position: relative; list-style: none; }
+#term-list .term { position: absolute; left: 0; width: 100%; }
+.term { position: relative; border-bottom: 1px solid var(--line); background: var(--card); }
+.term-head {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+  min-height: 48px;
+  padding: 8px 6px 8px 0;
+  border: 0;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+.term-summary { flex: 1; min-width: 0; padding-left: 14px; }
+.term::before { content: ''; position: absolute; inset: 0 auto 0 0; z-index: 1; width: 4px; background: var(--category); }
+.term-en { display: block; min-height: 1.4em; font: 700 1.1875rem/1.4 var(--font-en); }
+.term-second { display: flex; align-items: baseline; gap: 10px; min-height: 1.625rem; line-height: 1.625rem; }
+.term-ko { flex: 1 1 auto; min-width: 0; font-size: 1.0625rem; }
+.term-side { flex: 0 4 auto; min-width: 0; display: flex; justify-content: flex-end; gap: 8px; color: var(--text-sub); font-size: 0.8125rem; }
+.term-abbr { color: var(--text); font: 400 0.875rem/1.625rem var(--font-code); }
+.term-code { font-family: var(--font-code); }
+.term-abbr, .term-code { flex: none; max-width: 100%; }
+.term-extra { display: block; min-height: 1.5em; color: var(--text-sub); font-size: 0.8125rem; line-height: 1.5; }
+.term-en, .term-ko, .term-category, .term-abbr, .term-extra { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.term-head > .icon-open { width: 1.125rem; height: 1.125rem; color: var(--text-sub); }
+.is-open .icon-open { transform: rotate(180deg); }
+
+/* 펼치면 줄에서 잘렸던 글자도 모두 보인다. */
+.is-open .term-en, .is-open .term-ko, .is-open .term-category, .is-open .term-abbr, .is-open .term-extra { white-space: normal; }
+.is-open .term-second, .is-open .term-side { flex-wrap: wrap; }
+.is-open .term-ko { flex: 0 1 auto; }
+.is-open .term-side { justify-content: flex-start; }
+
+.star-mark { display: flex; }
+.star-mark .icon { width: 1rem; height: 1rem; }
+.star-mark .icon, [aria-pressed='true'] .icon-star { fill: var(--accent); }
+[aria-pressed='true'].star-button { border-color: var(--text-sub); font-weight: 700; }
+
+.term-detail { padding: 4px 14px 14px; }
+.term-fields dt { margin-top: 8px; color: var(--text-sub); font-size: 0.8125rem; }
+.term-fields dd { font-size: 1rem; white-space: pre-line; }
+.term-image { display: block; max-width: 100%; max-height: 60vh; }
+.term-related { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.term-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+body:not(.can-speak) .only-speak { display: none; }
+
+/* ── 옆면 바로가기 ── */
+#rail { display: none; }
+.has-rail #rail {
+  position: absolute;
+  top: var(--top-height, 160px);
+  right: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  width: 48px;
+  color: var(--link);
+  font: 0.8125rem/1 var(--font-code);
+  cursor: pointer;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+#rail span { flex: 1; min-height: 0; display: grid; place-items: center; }
+#rail .is-empty { color: var(--text-sub); opacity: 0.55; }
+#rail .is-now { background: var(--primary); color: #FFFFFF; opacity: 1; }
+#rail-letter {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  place-items: center;
+  width: 88px;
+  height: 88px;
+  margin: -44px;
+  border-radius: 6px;
+  background: var(--primary);
+  color: #FFFFFF;
+  font: 700 2.5rem/1 var(--font-en);
+  pointer-events: none;
+}
+
+/* ── 창 ── */
+dialog { width: min(440px, calc(100vw - 32px)); max-height: calc(100vh - 32px); padding: 20px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: var(--text); }
+dialog::backdrop { background: rgb(0 0 0 / 55%); }
+dialog h2 { margin-bottom: 8px; font-size: 1.25rem; }
+dialog fieldset { margin-bottom: 16px; border: 0; }
+dialog legend { font-weight: 700; }
+dialog fieldset label { display: flex; align-items: center; gap: 10px; min-height: 48px; cursor: pointer; }
+dialog input[type='radio'] { width: 1.25rem; height: 1.25rem; accent-color: var(--link); }
+dialog .button { width: 100%; margin-top: 8px; }
+#report-term { margin-bottom: 12px; color: var(--text-sub); }
+#report-form label { font-weight: 700; }
+#report-text { display: block; width: 100%; margin-top: 4px; padding: 10px; border: 1px solid var(--text-sub); border-radius: 6px; background: var(--bg); font-size: 1rem; resize: vertical; }
+#report-count { color: var(--text-sub); font-size: 0.8125rem; text-align: right; }
+#report-message { min-height: 1.6em; }

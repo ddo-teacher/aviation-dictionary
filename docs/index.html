@@ -1,21 +1,112 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="ko" data-theme="auto">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>항공용어사전</title>
   <link rel="icon" href="data:,">
+  <link rel="preload" href="fonts/Pretendard-Regular.subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/B612-Bold.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/common.css">
   <link rel="stylesheet" href="css/student.css">
   <script type="module" src="js/student.js"></script>
 </head>
 <body>
-  <header class="app-header">
+  <!-- 기다리는 화면 -->
+  <main id="wait" class="center-screen">
     <h1>항공용어사전</h1>
-  </header>
-  <main>
-    <p id="notice" class="notice" role="status">불러오는 중입니다.</p>
-    <ul id="term-list" class="term-list"></ul>
+    <p id="wait-text" role="status">불러오는 중입니다.</p>
+    <button id="wait-retry" class="button button-main" type="button" hidden>다시 시도</button>
   </main>
+
+  <!-- 입장 화면: 학교명과 로고는 입장한 뒤에만 보인다. -->
+  <main id="enter" class="center-screen" hidden>
+    <h1>항공용어사전</h1>
+    <form id="enter-form">
+      <label for="code">입장 코드</label>
+      <input id="code" type="text" maxlength="100" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" aria-describedby="enter-message">
+      <p id="enter-message" role="alert"></p>
+      <button id="enter-button" class="button button-main" type="submit">들어가기</button>
+    </form>
+  </main>
+
+  <!-- 사전 화면 -->
+  <div id="app" hidden>
+    <main>
+      <section id="find" aria-label="찾기">
+        <div id="find-scroller">
+          <div id="find-top">
+            <header class="school">
+              <img id="school-logo" alt="" hidden>
+              <div class="school-text">
+                <h1 id="school-title">항공용어사전</h1>
+                <p id="school-name" hidden></p>
+              </div>
+              <button id="open-settings" class="icon-button" type="button" aria-label="화면 설정" data-icon="settings"></button>
+            </header>
+            <form id="search-form" class="search" role="search">
+              <span class="search-icon" data-icon="search"></span>
+              <input id="query" type="search" placeholder="영문, 한글, 약어, 초성" aria-label="용어 찾기" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="search">
+              <button id="clear-query" class="icon-button" type="button" aria-label="검색어 지우기" data-icon="close" hidden></button>
+            </form>
+            <div class="choices">
+              <select id="category" aria-label="분야"></select>
+              <select id="sort" aria-label="정렬"></select>
+            </div>
+          </div>
+          <section id="today" aria-labelledby="today-title" hidden>
+            <h2 id="today-title">오늘의 용어</h2>
+            <div id="today-term"></div>
+          </section>
+          <p id="count" role="status"></p>
+          <ul id="term-list"></ul>
+        </div>
+        <div id="rail" role="slider" tabindex="0" aria-label="글자 바로가기" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0"></div>
+        <div id="rail-letter" aria-hidden="true" hidden></div>
+      </section>
+      <section id="cards" class="coming" aria-label="암기" hidden><p>암기 카드는 준비 중입니다.</p></section>
+      <section id="quiz" class="coming" aria-label="퀴즈" hidden><p>퀴즈는 준비 중입니다.</p></section>
+      <section id="mine" class="coming" aria-label="내 단어장" hidden><p>내 단어장은 준비 중입니다. 찾기에서 누른 별표는 저장되고 있습니다.</p></section>
+    </main>
+    <div id="notice" class="notice" role="status" hidden>
+      <span id="notice-text"></span>
+      <button id="notice-retry" class="button" type="button">다시 확인</button>
+    </div>
+    <nav class="tabs" aria-label="화면 고르기">
+      <button type="button" value="find" data-icon="search" aria-current="page">찾기</button>
+      <button type="button" value="cards" data-icon="cards">암기</button>
+      <button type="button" value="quiz" data-icon="quiz">퀴즈</button>
+      <button type="button" value="mine" data-icon="star">내 단어장</button>
+    </nav>
+  </div>
+
+  <dialog id="settings" aria-labelledby="settings-title">
+    <h2 id="settings-title">화면 설정</h2>
+    <fieldset>
+      <legend>화면 밝기</legend>
+      <label><input type="radio" name="theme" value="auto"> 기기 설정에 맞추기</label>
+      <label><input type="radio" name="theme" value="light"> 밝게</label>
+      <label><input type="radio" name="theme" value="dark"> 어둡게</label>
+    </fieldset>
+    <fieldset>
+      <legend>글자 크기</legend>
+      <label><input type="radio" name="size" value="normal"> 보통</label>
+      <label><input type="radio" name="size" value="large"> 크게</label>
+    </fieldset>
+    <button class="button button-main" type="button" data-close>닫기</button>
+  </dialog>
+
+  <dialog id="report" aria-labelledby="report-title">
+    <h2 id="report-title">틀린 내용 알리기</h2>
+    <p id="report-term"></p>
+    <form id="report-form">
+      <label for="report-text">어디가 틀렸나요?</label>
+      <textarea id="report-text" rows="4" maxlength="200"></textarea>
+      <p id="report-count"></p>
+      <button id="report-send" class="button button-main" type="submit">보내기</button>
+    </form>
+    <p id="report-message" role="status"></p>
+    <button class="button" type="button" data-close>닫기</button>
+  </dialog>
 </body>
 </html>

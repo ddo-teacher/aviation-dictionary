@@ -1,9 +1,53 @@
-// 화면에 보여 줄 용어 자료를 고른다.
+// 저장된 자료를 화면에서 쓰기 좋은 모양으로 바꾼다.
 import { SAMPLE_DATA } from './sample-data.js';
 
-// 서버 주소가 비어 있으면 예시 용어를 돌려준다.
-// 서버에서 받아 오는 기능은 아직 없으므로, 주소가 있으면 data 없이 돌려준다.
-export function getDictionary(apiUrl) {
-  if (apiUrl.trim() === '') return { source: 'sample', data: SAMPLE_DATA };
-  return { source: 'server', data: null };
+const OTHER_COLOR = '#52616F';
+
+// 서버 주소가 비어 있을 때만 예시 용어를 돌려준다. 주소가 있으면 null이다.
+export function sampleDictionary(apiUrl) {
+  return apiUrl.trim() === '' ? makeDictionary(SAMPLE_DATA) : null;
+}
+
+// 용어를 { id, en, ko, … } 모양으로 바꾼다. 이름은 서버가 보낸 항목ID를 그대로 쓴다.
+export function makeDictionary({ school, fields, categories, terms }) {
+  return {
+    school,
+    fields,
+    categories,
+    terms: terms.rows.map((row) => Object.fromEntries(terms.fields.map((id, i) => [id, String(row[i] ?? '')]))),
+  };
+}
+
+// 용어의 분야. '분야' 시트에 없는 코드여도 용어에 적힌 이름으로 보여 준다.
+export function categoryOf(dictionary, term) {
+  return dictionary.categories.find((c) => c.code === term.categoryCode)
+    ?? { code: term.categoryCode ?? '', name: term.category ?? '', color: OTHER_COLOR };
+}
+
+export function koreanDate(now = Date.now()) {
+  return new Date(now + 9 * 60 * 60 * 1000).toISOString().slice(0, 10);
+}
+
+// 오늘의 용어. 날짜와 용어ID를 섞은 값이 가장 작은 용어를 고른다.
+// 모든 기기에서 결과가 같고, 다른 용어가 추가되어도 오늘의 용어가 거의 바뀌지 않는다.
+export function termOfDay(terms, date) {
+  let best = null;
+  let smallest = Infinity;
+  for (const term of terms) {
+    const value = mix(`${date}:${term.id}`);
+    if (value < smallest) {
+      smallest = value;
+      best = term;
+    }
+  }
+  return best;
+}
+
+// 글자를 고르게 흩어진 숫자로 바꾼다. (FNV-1a 방식)
+function mix(text) {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < text.length; i += 1) h = Math.imul(h ^ text.charCodeAt(i), 0x01000193);
+  h = Math.imul(h ^ (h >>> 16), 0x85ebca6b);
+  h = Math.imul(h ^ (h >>> 13), 0xc2b2ae35);
+  return (h ^ (h >>> 16)) >>> 0;
 }
