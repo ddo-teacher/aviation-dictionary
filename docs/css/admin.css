@@ -1,0 +1,4 @@
+/* 교사 화면: 1280px 이상 PC 기준 */
+body { font-size: 14px; }
+
+main { max-width: 1600px; }
