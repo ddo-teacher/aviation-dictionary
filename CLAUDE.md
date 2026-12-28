@@ -18,6 +18,8 @@
 | `docs/config.js` | 서버 주소 `API_URL`만 둔다. 비어 있으면 예시 용어로 동작한다 |
 | `docs/js/` | 학생 화면과 공통: 시작점 `student.js`, 찾기 `find.js`, 검색 `search.js`, 암기 `cards.js`, 복습 간격 계산 `review.js`, 퀴즈 `quiz.js`, 문제 만들기와 채점 `questions.js`, 내 단어장 `mine.js`, 학습 기록 `records.js`, 기록 파일 `backup.js`, 입장·자료 갱신 `session.js`, 서버 요청 `api.js`, 기기 저장 `store.js`, 보이는 줄만 그리는 목록 `virtual-list.js` |
 | `docs/js/` (교사) | 시작점과 용어 목록 `admin.js`, 수정 칸 `admin-editor.js`, 휴지통·변경 기록·오류 신고 `admin-records.js`, 가져오기 화면 `admin-import.js`, 붙여 넣은 표와 CSV 읽기 `table-text.js`, 열 짝짓기·줄 나누기·나누어 보내기 `import-plan.js`, 항목·분야 `admin-fields.js`, 학교 정보·로고·입장 코드 `admin-school.js`, 로고 줄이기 `logo.js`, 로그인 보관 `teacher.js`, 고칠 때 쓰는 계산 `term-edit.js`, 묻는 창 `ask.js`, 휴대폰 미리보기 `preview.js`(`docs/preview.html`) |
+| `docs/js/` (책) | 책 출력 화면 `admin-book.js`, 범위·찾아보기·시험지 계산 `book-plan.js`, 높이를 재서 쪽을 만드는 `book-pages.js`, 학생의 A4 단어장 `mine-print.js`. 모양은 `docs/css/book.css` |
+| `docs/vendor/` | 외부 라이브러리와 라이선스. QR 코드를 만드는 `qrcode.js`뿐이다 |
 | `docs/js/sample-data.js` | 직접 지은 예시 용어 10개. 실제 자료로 바꾸지 않는다 |
 | `server/Server.gs` | 서버 코드. 전역에는 `const App` 하나만 둔다 |
 | `loader/Loader.gs` | Apps Script에 붙여 넣는 코드 |
@@ -33,6 +35,10 @@
 - 이미 쓰고 있는 시트에 제목을 더할 때는 `sheetPlans_`에 적고 `openTable_`로 연다. 없는 제목만 맨 뒤에 붙는다.
 - `Server.gs`는 100KB를 넘으면 캐시에 들어가지 않아 느려진다. 테스트가 크기를 확인한다.
 - 용어를 고칠 때는 바뀐 칸에만 쓴다. 꺼진 항목이나 교사가 시트에 더한 열을 지우지 않기 위해서이다.
+- 책의 쪽은 브라우저에 맡기지 않고 `book-pages.js`가 높이를 재서 나눈다. 쪽 번호는 표지를 1쪽으로 세어 PDF의 쪽 번호와 같다. `book.css`의 길이는 mm, pt, em으로만 적는다. 화면 설정에 따라 바뀌는 단위를 쓰면 인쇄한 줄바꿈이 달라져 글자가 잘린다.
+- `body.is-book`은 다 만든 책이 있을 때만 붙고, 그때만 책이 인쇄된다. 붙이고 떼는 일은 `setPaper`만 한다.
+- 인쇄용 로고는 `printLogo`로 로그인한 교사에게만 보낸다. 학생에게 가는 `config`에는 넣지 않는다.
+- `mine-print.js`는 출력을 누를 때 `book-pages.js`를 불러온다. 오프라인 기능을 만들 때 이 파일과 여기서 부르는 파일도 함께 저장해야 한다.
 - `PRD.md`의 코드에는 마크다운 때문에 역슬래시가 더 들어 있다(`CODE\_URL`, `'\\nreturn App;'`). 실제 코드는 `CODE_URL`, `'\nreturn App;'`이다. Loader는 `loader/Loader.gs`를 기준으로 한다.
 - 이미지는 `docs/icons/`에만 두고, `tests/helpers/repo-check.js`의 `ALLOWED_ICONS`에 경로를 적어야 검사를 통과한다. 로고는 허용 목록에 넣지 않는다.
 - 학교 이름 검사는 한글 이름 형태만 찾는다. 영문 이름, 약칭, 띄어 쓴 이름, 그림 속 글자는 찾지 못하므로 커밋 전에 직접 확인한다.

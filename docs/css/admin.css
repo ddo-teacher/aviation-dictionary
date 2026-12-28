@@ -169,3 +169,35 @@ dialog h2 { margin-bottom: 12px; font-size: 18px; }
 .now { max-height: 40vh; overflow-y: auto; }
 .now dt { color: var(--text-sub); font-size: 13px; }
 .now dd { margin-bottom: 8px; white-space: pre-line; }
+
+/* ── 책 출력: 고르는 칸 | 쪽 미리보기 ── */
+#book { display: grid; grid-template-columns: 380px minmax(0, 1fr); height: 100%; }
+#book-form { display: flex; flex-direction: column; gap: 12px; min-height: 0; padding: 12px 16px 0; overflow-y: auto; border-right: 1px solid var(--line); background: var(--card); }
+#book-form fieldset { display: grid; gap: 6px; min-width: 0; padding-bottom: 12px; border: 0; border-bottom: 1px solid var(--line); }
+#book-form legend { padding: 0 0 6px; font-weight: 700; }
+#book-form footer { position: sticky; bottom: 0; margin-top: auto; padding: 8px 0 12px; background: var(--card); }
+#book-form footer .button { flex: 1; }
+#book-progress { width: 100%; height: 16px; accent-color: var(--primary); }
+#book-form .step-row { align-items: center; }
+#book-form .step-row > span { flex: none; }
+.book-shapes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.book-shapes label { position: relative; display: flex; cursor: pointer; }
+.book-shapes input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.book-shapes span { flex: 1; display: grid; place-items: center; min-height: 48px; border: 1px solid var(--line); border-radius: 6px; }
+.book-shapes input:checked + span { border-color: var(--primary); background: var(--primary); color: #FFFFFF; font-weight: 700; }
+.book-shapes input:focus-visible + span { outline: 3px solid var(--link); outline-offset: 2px; }
+.book-checks { max-height: 260px; overflow-y: auto; }
+.book-checks .check span { min-width: 0; }
+#book-chooser { display: grid; gap: 6px; }
+#book-side { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+#book-state { padding: 10px 16px; }
+#book-view { flex: 1; min-height: 0; padding: 0 16px 16px; overflow: auto; }
+#book-view > .book { zoom: 0.6; display: flex; flex-wrap: wrap; gap: 24px; } /* 두 쪽씩 보인다. */
+#book-view > .is-A5 { zoom: 0.74; }
+#book-view > .is-A4 { zoom: 0.51; }
+
+@media print {
+  .is-book > :not(#app), .is-book .top, .is-book .notice, .is-book main > section:not(#book), .is-book #book-form, .is-book #book-state { display: none !important; }
+  .is-book #app:not([hidden]), .is-book #app > main, .is-book #book, .is-book #book-side, .is-book #book-view { display: block; height: auto; min-width: 0; padding: 0; overflow: visible; border: 0; }
+  .is-book #book-view > .book { zoom: 1; display: block; }
+}

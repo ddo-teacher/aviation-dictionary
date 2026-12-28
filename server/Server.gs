@@ -25,6 +25,7 @@
 //   { action: 'saveCategories', teacherKey, before, categories: [{ from, code, name, color }] } → { ok, version }  from은 고치기 전 코드
 //   { action: 'saveSchool', teacherKey, before, values: { name, title, year } } → { ok, version }
 //   { action: 'saveLogo', teacherKey, logo: { screen, print } 또는 null } → { ok, version }  그림은 { type, data(base64) }
+//   { action: 'printLogo', teacherKey }        → { ok, logo }  책 표지에 넣을 인쇄용 로고(data URI). 없으면 빈 글자
 //   { action: 'saveStudentCode', teacherKey, code } → { ok }
 //   { action: 'reports', teacherKey, all }     → { ok, items: [{ row, time, termId, en, text, status, done }], total }
 //   { action: 'markReport', teacherKey, row, time, termId, text, done } → { ok }
@@ -37,7 +38,7 @@
 //
 // 이름이 _로 끝나는 것은 이 파일 안에서만 쓴다.
 const App = {
-  VERSION: '0.3.0',
+  VERSION: '0.4.0',
 
   // ── 정해 둔 값 ──────────────────────────────────────────
 
@@ -255,6 +256,9 @@ const App = {
       case 'saveLogo':
         App.requireTeacher_(request, props);
         return App.saveLogo_(request, props);
+      case 'printLogo':
+        App.requireTeacher_(request, props);
+        return App.printLogo_();
       case 'saveStudentCode': return App.change_(request, props, App.saveStudentCode_);
       case 'reports':
         App.requireTeacher_(request, props);
@@ -460,7 +464,7 @@ const App = {
 
   buildConfig_(version) {
     const settings = new Map(App.readTable_('설정').map((row) => [row['이름'], row['값']]));
-    const logo = App.readLogo_(settings.get('로고 파일 번호'));
+    const logo = App.readLogo_(settings.get('로고 파일 번호'), App.LOGO_MAX_BYTES_);
     return {
       keep: !logo.failed, // 로고를 잠깐 못 읽은 결과를 오래 보관하지 않는다.
       data: {
@@ -482,14 +486,14 @@ const App = {
     };
   },
 
-  readLogo_(fileId) {
+  readLogo_(fileId, maxBytes) {
     if (!fileId) return { uri: '', failed: false };
     try {
       const blob = DriveApp.getFileById(fileId).getBlob();
       const type = blob.getContentType();
       const bytes = blob.getBytes();
-      if (!['image/png', 'image/jpeg'].includes(type) || bytes.length > App.LOGO_MAX_BYTES_) {
-        console.warn('로고는 1MB 이하의 PNG나 JPG만 쓸 수 있습니다.');
+      if (!['image/png', 'image/jpeg'].includes(type) || bytes.length > maxBytes) {
+        console.warn(`로고는 ${maxBytes / 1024 / 1024}MB 이하의 PNG나 JPG만 쓸 수 있습니다.`);
         return { uri: '', failed: false };
       }
       return { uri: `data:${type};base64,${Utilities.base64Encode(bytes)}`, failed: false };
@@ -1355,6 +1359,14 @@ const App = {
       });
       return { ok: true, version };
     });
+  },
+
+  // 인쇄용 로고는 크므로 교사가 책을 만들 때만 따로 보낸다. 시트는 읽기만 한다.
+  printLogo_() {
+    const row = App.readTable_('설정').find((r) => r['이름'] === '인쇄용 로고 파일 번호');
+    const logo = App.readLogo_(row && row['값'], App.PRINT_LOGO_MAX_BYTES_);
+    if (logo.failed) throw App.fail_('server_error', '드라이브에서 인쇄용 로고를 읽지 못했습니다.');
+    return { ok: true, logo: logo.uri };
   },
 
   // 이름이 아니라 파일의 첫 부분을 보고 PNG나 JPG인지 확인한다.

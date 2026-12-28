@@ -7,6 +7,7 @@
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="css/common.css">
   <link rel="stylesheet" href="css/admin.css">
+  <link rel="stylesheet" href="css/book.css">
   <script type="module" src="js/admin.js"></script>
 </head>
 <body>
@@ -38,6 +39,7 @@
         <button type="button" value="import">가져오기</button>
         <button type="button" value="fields">항목·분야</button>
         <button type="button" value="school">학교 정보</button>
+        <button type="button" value="book">책 출력</button>
         <button type="button" value="reports">오류 신고</button>
         <button type="button" value="trash">휴지통</button>
         <button type="button" value="history">변경 기록</button>
@@ -213,6 +215,83 @@
             <p id="code-message" class="message" role="status"></p>
           </div>
         </form>
+      </section>
+
+      <section id="book" aria-label="책 출력" hidden>
+        <form id="book-form">
+          <fieldset>
+            <legend>모양</legend>
+            <div id="book-shape" class="book-shapes"></div>
+          </fieldset>
+          <fieldset>
+            <legend>범위</legend>
+            <select id="book-range" name="range" aria-label="범위">
+              <option value="all">전체</option>
+              <option value="category">분야</option>
+              <option value="letter">알파벳 구간</option>
+              <option value="importance">중요도</option>
+              <option value="chosen">직접 고른 용어</option>
+            </select>
+            <div id="book-values" class="book-checks" role="group" aria-label="고를 값"></div>
+            <div id="book-letters" class="step-row">
+              <select id="book-from" aria-label="처음 알파벳"></select>
+              <span>부터</span>
+              <select id="book-to" aria-label="마지막 알파벳"></select>
+            </div>
+            <div id="book-chooser">
+              <input id="book-query" type="search" placeholder="영문, 한글, 약어, 초성" aria-label="넣을 용어 찾기" autocomplete="off" spellcheck="false">
+              <p id="book-found" class="note" role="status"></p>
+              <div id="book-results" class="book-checks"></div>
+              <div class="save-bar">
+                <button id="book-pick-all" class="button" type="button">찾은 용어 모두 고르기</button>
+                <button id="book-pick-none" class="button" type="button">모두 빼기</button>
+              </div>
+            </div>
+            <p id="book-count" role="status"></p>
+          </fieldset>
+          <fieldset id="book-exam">
+            <legend>시험지</legend>
+            <label for="book-blank">빈칸으로 둘 것</label>
+            <select id="book-blank"><option value="ko">뜻 (영문을 보고 한글용어 쓰기)</option><option value="en">영문 (한글용어를 보고 영문 쓰기)</option></select>
+            <label for="book-questions">문항 수</label>
+            <select id="book-questions"><option value="10">10문제</option><option value="20" selected>20문제</option><option value="30">30문제</option><option value="50">50문제</option><option value="0">범위 전체</option></select>
+            <label for="book-exam-number">시험지 번호</label>
+            <div class="step-row">
+              <input id="book-exam-number" type="text" maxlength="12" autocomplete="off" spellcheck="false" aria-describedby="book-exam-note">
+              <button id="book-exam-new" class="button" type="button">새 번호</button>
+            </div>
+            <p id="book-exam-note" class="note">같은 시험지를 다시 뽑으려면 같은 범위, 빈칸, 문항 수, 항목을 고르고 시험지에 적힌 번호를 넣으세요.</p>
+          </fieldset>
+          <fieldset>
+            <legend>용지와 글자</legend>
+            <label for="book-paper-size">용지</label>
+            <select id="book-paper-size"><option value="B5">B5 (182×257mm)</option><option value="A5">A5 (148×210mm)</option><option value="A4">A4 (210×297mm)</option></select>
+            <label for="book-size">글자 크기</label>
+            <select id="book-size"><option value="small">작게</option><option value="normal" selected>보통</option><option value="large">크게</option></select>
+            <div id="book-sort-box">
+              <label for="book-sort">정렬</label>
+              <select id="book-sort"><option value="en">영문순</option><option value="ko">한글순</option><option value="category">분야별 영문순</option></select>
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend>넣을 항목</legend>
+            <div id="book-fields" class="book-checks"></div>
+            <p class="note">[항목·분야] 화면에서 ‘책’을 켠 항목만 나오고, 순서도 그 화면을 따릅니다.</p>
+          </fieldset>
+          <footer>
+            <progress id="book-progress" max="1" value="0" aria-label="책 만들기 진행률" hidden></progress>
+            <p id="book-message" class="message" role="status"></p>
+            <div class="step-row">
+              <button id="book-make" class="button button-main" type="submit">만들기</button>
+              <button id="book-stop" class="button" type="button" hidden>취소</button>
+              <button id="book-print" class="button button-main" type="button" hidden>인쇄·PDF 저장</button>
+            </div>
+          </footer>
+        </form>
+        <div id="book-side">
+          <p id="book-state" class="note" role="status"></p>
+          <div id="book-view" tabindex="0" role="region" aria-label="책 미리보기"></div>
+        </div>
       </section>
 
       <section id="reports" class="page" aria-labelledby="reports-title" hidden>
