@@ -20,6 +20,7 @@ const file = (parts, more = {}) => JSON.stringify({
 test('내보낸 파일을 다시 읽으면 기록이 그대로이다', () => {
   const mine = records({
     stars: { T00001: 10 }, cards: { T00001: card(2, 20) }, wrong: { T00002: 30 }, recent: { T00003: 40 }, days: { '2026-03-02': 50 },
+    quiz: { last: { right: 7, total: 10, at: 60 } },
   });
   assert.deepEqual(readBackup(makeBackup(mine)), { records: mine, dropped: 0 });
   assert.deepEqual(readBackup(`\ufeff${makeBackup(mine)}`).records, mine);
@@ -96,4 +97,28 @@ test('저장에 실패하면 기존 기록을 그대로 둔다', async () => {
   store.changeRecords = async () => { throw new Error('저장 공간 부족'); };
   await assert.rejects(opened.clear());
   assert.equal(opened.has('stars', 'a'), true);
+});
+
+test('퀴즈에서 틀린 용어는 오답 노트에, 푼 날은 학습일에, 점수는 최근 것만 남는다', async () => {
+  const store = memoryStore();
+  const opened = await openRecords(store);
+  opened.addAnswer('a', true, Date.parse('2026-03-02T23:59:59+09:00'));
+  opened.addAnswer('b', false, Date.parse('2026-03-03T00:00:00+09:00'));
+  opened.saveQuiz(3, 10, 100);
+  opened.saveQuiz(8, 10, 200);
+
+  const again = await openRecords(store);
+  assert.deepEqual(again.newest('wrong'), ['b']);
+  assert.deepEqual(again.entries('days').map(([date]) => date), ['2026-03-02', '2026-03-03']);
+  assert.deepEqual(again.entries('quiz'), [['last', { right: 8, total: 10, at: 200 }]]);
+});
+
+test('퀴즈 점수도 가져오며, 잘못된 점수는 빼고 합칠 때는 최근 점수를 쓴다', () => {
+  const score = (right, total, at) => ({ quiz: { last: { right, total, at } } });
+  for (const bad of [score(11, 10, 1), score(-1, 10, 1), score(0, 0, 1), score(1.5, 10, 1), score(1, 10, 0), { quiz: { other: { right: 1, total: 2, at: 1 } } }]) {
+    assert.deepEqual(readBackup(file(bad)), { records: emptyRecords(), dropped: 1 });
+  }
+  assert.deepEqual(readBackup(file({ stars: { a: 1 } })).records, records({ stars: { a: 1 } })); // 퀴즈가 없던 때의 파일
+  const merged = mergeRecords(records(score(9, 10, 200)), records(score(2, 10, 100)));
+  assert.deepEqual(merged, records(score(9, 10, 200)));
 });

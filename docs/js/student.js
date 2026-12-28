@@ -6,6 +6,7 @@ import { createTermFinder, makeDictionary, sampleDictionary } from './data.js';
 import { icon } from './dom.js';
 import { createFindScreen } from './find.js';
 import { createMineScreen } from './mine.js';
+import { createQuizScreen } from './quiz.js';
 import { openRecords } from './records.js';
 import { createSession } from './session.js';
 import { startSettings } from './settings.js';
@@ -38,6 +39,7 @@ const store = await openStore();
 const records = await openRecords(store);
 const find = createFindScreen();
 const cards = createCardsScreen({ records });
+const quiz = createQuizScreen({ records, onFinished: () => mine.drawSummary() });
 const mine = createMineScreen({
   records,
   onReplaced() {
@@ -47,6 +49,7 @@ const mine = createMineScreen({
   onCleared() {
     cards.forgetChoice();
     cards.reset();
+    quiz.reset();
     drawStars();
   },
 });
@@ -73,6 +76,7 @@ function showDictionary(dictionary) {
   showScreen('app');
   find.show(dictionary, view);
   cards.show(dictionary);
+  quiz.show(dictionary);
   mine.show(dictionary, view);
 }
 
@@ -91,7 +95,7 @@ const session = sample ? null : createSession({
   store,
   view: {
     askCode(rejected) {
-      for (const screen of [find, cards, mine]) screen.clear();
+      for (const screen of [find, cards, quiz, mine]) screen.clear();
       for (const dialog of document.querySelectorAll('dialog[open]')) dialog.close();
       $('report-text').value = '';
       $('report-term').textContent = '';
@@ -170,7 +174,7 @@ function enterProblem(error) {
 // ── 탭 ────────────────────────────────────────────────────
 
 const tabs = [...document.querySelectorAll('.tabs button')];
-const screens = { find, cards, mine };
+const screens = { find, cards, quiz, mine };
 
 function selectTab(name) {
   const now = tabs.find((tab) => tab.hasAttribute('aria-current'));
