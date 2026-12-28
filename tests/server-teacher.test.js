@@ -58,6 +58,11 @@ test('로그인하지 않은 요청은 모두 거절하고 시트를 바꾸지 �
     { action: 'saveTerm', values: NEW },
     { action: 'deleteTerm', id: term.id, revision: term.revision, before: term },
     { action: 'restoreTerm', id: 'T00002' }, { action: 'teacherData' }, { action: 'trash' }, { action: 'history' },
+    { action: 'importStart', importId: '0'.repeat(36), categories: [{ code: 'ZZ', name: '침입', color: '#000000' }] },
+    { action: 'importTerms', importId: '0'.repeat(36), rows: [{ values: NEW }] },
+    { action: 'saveFields', before: [], fields: [] }, { action: 'saveCategories', before: [], categories: [] },
+    { action: 'saveSchool', before: {}, values: { name: '침입', title: '침입', year: '' } }, { action: 'saveLogo', logo: null },
+    { action: 'saveStudentCode', code: 'hacked-code' }, { action: 'reports', all: true }, { action: 'markReport', row: 2, done: true },
   ];
   const keys = [undefined, null, '', {}, [teacher.teacherKey], studentKey, loggedOut, `T.${'0'.repeat(64)}`, 'server_code', PASSWORD];
   const refuse = (key, label) => {
@@ -76,6 +81,8 @@ test('로그인하지 않은 요청은 모두 거절하고 시트를 바꾸지 �
 
   assert.equal(tables(google), before);
   assert.equal(google.props.map.get('DATA_VERSION'), version);
+  assert.equal(google.drive.folders.size, 0, '백업이나 로고 폴더도 만들지 않는다');
+  assert.equal(google.post({ action: 'enter', code: CODE }).studentKey, studentKey, '입장 코드도 그대로이다');
 });
 
 test('잠금을 기다리는 사이 로그인이 풀리면 저장하지 않는다', () => {

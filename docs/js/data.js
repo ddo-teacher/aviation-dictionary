@@ -19,7 +19,7 @@ export function makeDictionary({ school, fields, categories, terms }) {
 export function makeTeacherDictionary(data) {
   const dictionary = makeDictionary(data);
   for (const term of dictionary.terms) term.revision = Number(term.revision);
-  return { ...dictionary, version: data.version, editFields: data.editFields };
+  return { ...dictionary, version: data.version, editFields: data.editFields, fieldSettings: data.fieldSettings };
 }
 
 // 관련 용어에 적힌 글(용어ID, 영문, 한글용어, 약어)로 용어를 찾는 함수를 만든다.

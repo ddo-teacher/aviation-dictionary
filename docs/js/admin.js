@@ -1,8 +1,12 @@
 // 교사 화면의 시작점. 로그인, 용어 목록, 화면 바꾸기를 맡는다.
 import { API_URL } from '../config.js';
 import { createEditor } from './admin-editor.js';
-import { createHistory, createTrash } from './admin-records.js';
+import { createCategories, createFields } from './admin-fields.js';
+import { createImporter } from './admin-import.js';
+import { createHistory, createReports, createTrash } from './admin-records.js';
+import { createSchool } from './admin-school.js';
 import { ApiError, createApi } from './api.js';
+import { ask } from './ask.js';
 import { categoryOf, makeTeacherDictionary } from './data.js';
 import { make } from './dom.js';
 import { createSearch } from './search.js';
@@ -20,8 +24,8 @@ let checkedAt = 0;
 const teacher = createTeacher({
   api: createApi(API_URL),
   onExpired() {
-    const ask = $('ask');
-    if (ask.open) ask.close();
+    const dialog = $('ask');
+    if (dialog.open) dialog.close();
     showLogin('로그인이 풀렸습니다. 다시 로그인하면 작성 중이던 내용이 그대로 있습니다.');
   },
 });
@@ -45,6 +49,19 @@ const trash = createTrash({ teacher, onChanged: applyReply });
 const history = createHistory({
   teacher, getDictionary: () => dictionary, onChanged: applyReply, onStale: reload, openTrash: () => selectTab('trash'),
 });
+const reports = createReports({
+  teacher,
+  getDictionary: () => dictionary,
+  async openTerm(term) {
+    if (!(await openTerm(term))) return;
+    selectTab('terms');
+    editor.focus();
+  },
+});
+// 저장하지 않은 내용이 남을 수 있는 화면. refresh(자료), isDirty()
+const panels = [createImporter, createFields, createCategories, createSchool].map((create) => create({ teacher, reload: reloadTo }));
+let leaving = false;
+window.addEventListener('beforeunload', (event) => { if (!leaving && panels.some((panel) => panel.isDirty())) event.preventDefault(); });
 
 // ── 로그인 ────────────────────────────────────────────────
 
@@ -88,6 +105,9 @@ $('login-retry').addEventListener('click', start);
 
 $('logout').addEventListener('click', async () => {
   if (!(await editor.canLeave())) return;
+  if (panels.some((panel) => panel.isDirty())
+    && !await ask('끝나지 않은 일이 있습니다', ['가져오던 표나 저장하지 않은 설정이 사라집니다.'], [['', '계속하기', 'main'], ['leave', '로그아웃', 'danger']])) return;
+  leaving = true;
   editor.close();
   $('app').hidden = true;
   // 연결이 끊겨 서버에 알리지 못해도 이 탭의 열쇠는 지워지고, 서버의 로그인은 2시간 안에 끝난다.
@@ -133,6 +153,12 @@ function reload() {
   return loading;
 }
 
+// 설정을 저장하거나 가져온 뒤에 부른다. 먼저 받고 있던 자료가 저장하기 전의 것이면 한 번 더 받는다.
+async function reloadTo(version) {
+  await reload();
+  if (dictionary.version < version) await reload();
+}
+
 function show(data) {
   if (!teacher.login) return; // 받는 사이에 로그인이 풀렸다.
   const isFirst = dictionary === null;
@@ -153,8 +179,17 @@ function show(data) {
     .map(([id, name]) => make('span', { class: `cell-${id}`, text: names[id] ?? name })), make('span', { class: 'cell-updated', text: '수정일시' }));
   drawList(!isFirst);
   editor.refresh(dictionary);
+  drawPanels();
   $('terms').classList.toggle('is-editing', !$('editor').hidden);
   markSelected();
+}
+
+// 서버가 이전 버전이면 가져오기와 설정 화면을 숨기고 업데이트하는 방법을 알려 준다.
+function drawPanels() {
+  const ready = Array.isArray(dictionary.fieldSettings);
+  for (const tab of tabs) if (['import', 'fields', 'school', 'reports'].includes(tab.value)) tab.hidden = !ready;
+  if (ready) for (const panel of panels) panel.refresh(dictionary);
+  else say('가져오기와 설정을 쓰려면 구글 시트에서 [사전 관리 > 1. 서버 업데이트]를 누른 뒤 이 화면을 새로고침해 주세요.');
 }
 
 const unknownCategories = () => [...new Set(dictionary.terms.map((term) => term.categoryCode))]
@@ -190,6 +225,7 @@ function replaceTerms(terms, version = Infinity) {
   say('');
   drawList(true);
   editor.refresh(dictionary);
+  drawPanels();
   markSelected();
   if (missed) reload();
 }
@@ -253,12 +289,13 @@ function markSelected() {
 }
 
 async function openTerm(term) {
-  if (term && term.id === editor.termId) return;
-  if (!(await editor.edit(term))) return;
+  if (term && term.id === editor.termId) return true;
+  if (!(await editor.edit(term))) return false;
   say('');
   $('terms').classList.add('is-editing');
   markSelected();
   editor.focus();
+  return true;
 }
 
 $('tools').addEventListener('submit', (event) => event.preventDefault());
@@ -282,6 +319,7 @@ function selectTab(name, term = null) {
     else tab.removeAttribute('aria-current');
     $(tab.value).hidden = tab.value !== name;
   }
+  if (name === 'reports') reports.show();
   if (name === 'trash') trash.show();
   if (name === 'history') history.show(term);
   if (name === 'terms' && now !== 'terms') {

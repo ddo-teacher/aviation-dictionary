@@ -1,4 +1,4 @@
-// 교사 화면의 휴지통과 변경 기록
+// 교사 화면의 휴지통, 변경 기록, 오류 신고
 import { describeProblem, sendTerm } from './admin-editor.js';
 import { ask } from './ask.js';
 import { make } from './dom.js';
@@ -71,6 +71,7 @@ export function createHistory({ teacher, getDictionary, onChanged, onStale, open
   let asked = 0;
 
   const nameOf = (id, group) => {
+    if (!id) return ''; // 가져오기나 설정처럼 용어 하나의 일이 아닌 기록
     const found = getDictionary().byId.get(id);
     if (found) return [found.en, found.ko].filter(Boolean).join(' · ');
     return group.changes[0].before || group.changes[0].after || '';
@@ -166,5 +167,57 @@ export function createHistory({ teacher, getDictionary, onChanged, onStale, open
     show();
   });
 
+  return { show };
+}
+
+// openTerm(용어): 용어 관리 화면에서 그 용어를 연다.
+export function createReports({ teacher, getDictionary, openTerm }) {
+  const table = createTable('reports');
+  let asked = 0;
+
+  async function show() {
+    const turn = asked += 1;
+    table.say('불러오고 있습니다.');
+    try {
+      const { items, total } = await teacher.call('reports', { all: $('reports-all').checked });
+      if (turn !== asked) return;
+      table.draw(items.map(drawRow));
+      if (!total) table.say($('reports-all').checked ? '받은 신고가 없습니다.' : '처리할 신고가 없습니다.');
+      else table.say(total > items.length ? `${total}건 중 최근 ${items.length}건` : `${total}건`);
+    } catch (error) {
+      if (turn === asked) table.say(describeProblem(error), true);
+    }
+  }
+
+  function drawRow(item) {
+    const term = getDictionary().byId.get(item.termId);
+    const mark = make('button', { class: 'button', type: 'button', text: item.done ? '처리 전으로' : '처리 완료' });
+    mark.addEventListener('click', () => markDone(item));
+    const work = make('td', {}, mark);
+    if (term) {
+      const open = make('button', { class: 'button', type: 'button', text: '용어 열기' });
+      open.addEventListener('click', () => openTerm(term));
+      work.prepend(open, ' ');
+    }
+    return make('tr', {}, cell(item.time.slice(0, 16)),
+      make('td', {}, make('b', { text: term ? [term.en, term.ko].filter(Boolean).join(' · ') : item.en }),
+        make('span', { class: 'note', text: term ? ` ${item.termId}` : ' 지금은 없는 용어' })),
+      cell(item.text, 'report-text'), cell(item.status || '처리 전'), work);
+  }
+
+  async function markDone({ row, time, termId, text, done }) {
+    table.lock(true);
+    try {
+      await teacher.call('markReport', { row, time, termId, text, done: !done });
+      await show();
+    } catch (error) {
+      if (error.code === 'not_found') await show();
+      table.say(describeProblem(error), true);
+    } finally {
+      table.lock(false);
+    }
+  }
+
+  $('reports-all').addEventListener('change', show);
   return { show };
 }
