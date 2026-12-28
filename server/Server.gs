@@ -8,13 +8,23 @@
 //   { action: 'config',      studentKey 또는 teacherKey } → { ok, version, school, fields, categories }
 //   { action: 'terms',       studentKey 또는 teacherKey } → { ok, version, fields: [제목], rows: [[값]] }
 //   { action: 'report', studentKey, termId, text } → { ok }
+// 아래는 로그인한 교사만 쓴다. 용어 하나는 { id, en, ko, …, revision(수정번호), updatedAt(수정일시) } 모양이다.
+//   { action: 'teacherData', teacherKey }      → { ok, version, school, fields, categories, editFields, terms: { fields, rows } }
+//   { action: 'saveTerm', teacherKey, id, revision, before, values, allowDuplicate, revert } → { ok, version, term }
+//       id가 없으면 새 용어. values는 바꿀 항목만, before는 고치기 전에 보던 내용. revert는 기록에 '되돌리기'로 남긴다.
+//   { action: 'deleteTerm', teacherKey, id, revision, before } → { ok, version }
+//   { action: 'trash', teacherKey }            → { ok, items: [{ id, en, ko, deletedAt, name }] }
+//   { action: 'restoreTerm', teacherKey, id }  → { ok, version, term }
+//   { action: 'history', teacherKey, termId, count } → { ok, items: [{ time, name, work, termId, field, title, before, after }], more }
 // 실패하면 { ok: false, error: '영문 이름', message: '안내 글' }. 기다려야 하면 retryAfter(초)도 보낸다.
 //   not_ready, code_not_set, password_not_set, wrong_code, wrong_password,
-//   invalid_key(입장 열쇠나 로그인이 유효하지 않음), too_many, busy, bad_request, server_error
+//   invalid_key(입장 열쇠나 로그인이 유효하지 않음), too_many, busy, bad_request, server_error,
+//   not_found(없는 용어), invalid_term(fields에 항목별 안내), duplicate(duplicates에 같은 용어),
+//   conflict(그 사이 바뀜. current에 지금 내용, changedBy에 고친 사람)
 //
 // 이름이 _로 끝나는 것은 이 파일 안에서만 쓴다.
 const App = {
-  VERSION: '0.1.0',
+  VERSION: '0.2.0',
 
   // ── 정해 둔 값 ──────────────────────────────────────────
 
@@ -28,6 +38,9 @@ const App = {
   CACHE_PART_BYTES_: 90000, // 한 칸 한도 100KB보다 조금 작게 잡는다.
   LOGO_MAX_BYTES_: 1024 * 1024,
   BACKUPS_TO_KEEP_: 8,
+  LOGS_TO_KEEP_: 5000,
+  TERM_TEXT_LENGTH_: 5000, // 항목 하나에 적을 수 있는 글자 수
+  CELL_LENGTH_: 49000, // 시트 한 칸의 한도 50,000자보다 조금 작게 잡는다.
   BACKUP_NAME_: '항공용어사전 백업',
 
   // [항목ID, 이름, 종류, 목록, 상세, 책, 검색]. 항목ID는 바꾸지 않는다.
@@ -192,6 +205,18 @@ const App = {
       case 'terms':
         App.requireReader_(request, props);
         return App.cached_('terms', App.dataVersion_(props), App.buildTerms_);
+      case 'teacherData':
+        App.requireTeacher_(request, props);
+        return App.teacherData_(App.dataVersion_(props));
+      case 'trash':
+        App.requireTeacher_(request, props);
+        return App.trash_();
+      case 'history':
+        App.requireTeacher_(request, props);
+        return App.history_(request);
+      case 'saveTerm': return App.changeTerms_(request, props, App.saveTerm_);
+      case 'deleteTerm': return App.changeTerms_(request, props, App.deleteTerm_);
+      case 'restoreTerm': return App.changeTerms_(request, props, App.restoreTerm_);
       default: throw App.fail_('bad_request', '알 수 없는 요청입니다.');
     }
   },
@@ -302,6 +327,12 @@ const App = {
     return { name: session.name };
   },
 
+  requireTeacher_(request, props) {
+    const teacher = App.teacher_(request, props);
+    if (!teacher) throw App.fail_('invalid_key', '로그인이 풀렸습니다. 다시 로그인해 주세요.');
+    return teacher;
+  },
+
   requireCodeSet_(props) {
     if (!props.STUDENT_CODE || !props.SIGN_SECRET) throw App.fail_('code_not_set', '입장 코드 미설정');
   },
@@ -314,7 +345,8 @@ const App = {
   },
 
   requireReader_(request, props) {
-    if (!App.teacher_(request, props)) App.requireStudent_(request, props);
+    if (request.teacherKey && !request.studentKey) App.requireTeacher_(request, props);
+    else if (!App.teacher_(request, props)) App.requireStudent_(request, props);
   },
 
   // 입장 열쇠 = 코드 변경 번호 + 그 번호를 비밀값으로 서명한 글.
@@ -427,9 +459,20 @@ const App = {
   buildTerms_(version) {
     const names = new Map(App.readCategories_().map((c) => [c.code, c.name]));
     const { headers, rows } = App.readSheet_('용어');
+    const used = App.termColumns_(headers, App.readFields_());
+    const at = (id) => used.findIndex((c) => c.id === id);
+    const [id, en, ko, category, code] = ['id', 'en', 'ko', 'category', 'categoryCode'].map(at);
+    const values = rows.map((row) => used.map((c) => row[c.index].trim()))
+      .filter((row) => row[id] && (row[en] || row[ko]));
+    for (const row of values) row[category] = names.get(row[code]) || row[category];
+    return { keep: true, data: { ok: true, version, fields: used.map((c) => c.id), rows: values } };
+  },
+
+  // 보낼 항목과 그 자료가 들어 있는 열: [{ id, index }]
+  termColumns_(headers, fields) {
     const basicIds = App.BASIC_FIELDS_.map((f) => f[0]);
     const columns = [{ id: 'id', index: headers.indexOf('용어ID') }];
-    for (const field of App.readFields_()) {
+    for (const field of fields) {
       if (field.enabled || field.required || basicIds.includes(field.id)) {
         columns.push({ id: field.id, index: field.column ? headers.indexOf(field.column) : -1 });
       }
@@ -440,14 +483,7 @@ const App = {
       const titles = lost.map((id) => (id === 'id' ? '용어ID' : App.BASIC_FIELDS_.find((f) => f[0] === id)[1]));
       throw App.fail_('not_ready', `용어 시트와 항목설정 시트의 제목을 확인해 주세요: ${titles.join(', ')}`);
     }
-
-    const used = columns.filter((c) => c.index >= 0);
-    const at = (id) => used.findIndex((c) => c.id === id);
-    const [id, en, ko, category, code] = ['id', 'en', 'ko', 'category', 'categoryCode'].map(at);
-    const values = rows.map((row) => used.map((c) => row[c.index].trim()))
-      .filter((row) => row[id] && (row[en] || row[ko]));
-    for (const row of values) row[category] = names.get(row[code]) || row[category];
-    return { keep: true, data: { ok: true, version, fields: used.map((c) => c.id), rows: values } };
+    return columns.filter((c) => c.index >= 0);
   },
 
   readFields_() {
@@ -565,11 +601,287 @@ const App = {
       const term = App.readTable_('용어').find((row) => row['용어ID'] && row['용어ID'] === request.termId);
       if (!term) throw App.fail_('bad_request', '용어를 찾을 수 없습니다.');
       const sheet = App.sheet_('오류신고');
-      App.writeRows_(sheet, sheet.getLastRow() + 1, 1, [[time, term['용어ID'], term['영문'] || '', text, '']]);
+      App.appendRows_(sheet, [[time, term['용어ID'], term['영문'] || '', text, '']]);
       SpreadsheetApp.flush();
       props.setProperty('REPORT_COUNT', JSON.stringify({ day, count: count + 1 }));
     });
     return { ok: true };
+  },
+
+  // ── 교사: 용어 보기 ─────────────────────────────────────
+
+  teacherData_(version) {
+    const config = JSON.parse(App.cached_('config', version, App.buildConfig_));
+    const table = App.openTerms_();
+    const ids = [...table.columns.map((c) => c.id), 'revision', 'updatedAt'];
+    const terms = table.rows.map((row) => App.termOf_(table, row)).filter((t) => t.id && (t.en || t.ko));
+    return {
+      ...config,
+      editFields: table.editFields.map((f) => ({ id: f.id, name: f.name, type: f.type, required: f.required })),
+      terms: { fields: ids, rows: terms.map((term) => ids.map((id) => term[id])) },
+    };
+  },
+
+  trash_() {
+    const items = App.readTable_('휴지통').filter((row) => row['용어ID']).reverse().map((row) => ({
+      id: row['용어ID'], en: row['영문'], ko: row['한글용어'], deletedAt: row['삭제일시'], name: row['작업자'],
+    }));
+    return { ok: true, items };
+  },
+
+  // 최근 것부터 count줄. 한 번에 여러 항목을 고쳤으면 항목마다 한 줄이다.
+  history_(request) {
+    const count = Math.min(App.LOGS_TO_KEEP_, Math.max(1, Math.floor(Number(request.count)) || 300));
+    const editFields = App.editFields_(App.readFields_());
+    let rows = App.readTable_('변경기록').filter((row) => row['일시']).reverse();
+    if (request.termId) rows = rows.filter((row) => row['용어ID'] === request.termId);
+    const items = rows.slice(0, count).map((row) => {
+      const field = editFields.find((f) => f.column === row['항목']);
+      return {
+        time: row['일시'], name: row['작업자'], work: row['작업'], termId: row['용어ID'],
+        field: field ? field.id : '', // 지금 고칠 수 없는 항목이면 비어 있다.
+        title: field ? field.name : row['항목'],
+        before: row['이전 값'], after: row['새 값'],
+      };
+    });
+    return { ok: true, items, more: rows.length > count };
+  },
+
+  // ── 교사: 용어 고치기 ───────────────────────────────────
+
+  // 한 번에 한 사람만 고친다. 기다리는 사이에 로그인이 풀렸을 수 있어 안에서 다시 확인한다.
+  changeTerms_(request, props, work) {
+    App.requireTeacher_(request, props);
+    return App.withLock_(20000, () => {
+      const teacher = App.requireTeacher_(request, App.props_());
+      return work(request, teacher.name, App.openTerms_());
+    });
+  },
+
+  // 시트에 쓰는 일은 이 안에서 한다. 도중에 실패해도 학생 화면이 시트와 어긋나지 않게 버전을 올린다.
+  writeTerms_(work) {
+    let version;
+    try {
+      work();
+    } finally {
+      version = App.bumpVersion_();
+    }
+    return version;
+  },
+
+  // 분야는 분야코드에 맞춰 자동으로 채우므로 직접 고치지 않는다.
+  editFields_(fields) {
+    return fields.filter((f) => (f.enabled || f.required) && f.id !== 'category');
+  },
+
+  openTerms_() {
+    const { headers, rows } = App.readSheet_('용어');
+    const fields = App.readFields_();
+    const columns = App.termColumns_(headers, fields);
+    const at = (id) => columns.find((c) => c.id === id).index;
+    const revisionAt = headers.indexOf('수정번호');
+    const updatedAt = headers.indexOf('수정일시');
+    if (revisionAt < 0 || updatedAt < 0) {
+      throw App.fail_('not_ready', '용어 시트의 제목을 확인해 주세요: 수정일시, 수정번호');
+    }
+    return {
+      headers, rows, columns, at, revisionAt, updatedAt,
+      sheet: App.sheet_('용어'),
+      editFields: App.editFields_(fields).filter((f) => columns.some((c) => c.id === f.id)),
+      categories: new Map(App.readCategories_().map((c) => [c.code, c.name])),
+    };
+  },
+
+  cell_(text) {
+    return String(text).replace(/\r\n?/g, '\n').trim();
+  },
+
+  revision_(text) {
+    return Number(text.replace(/,/g, '')) || 0;
+  },
+
+  termOf_(table, row) {
+    const term = Object.fromEntries(table.columns.map((c) => [c.id, App.cell_(row[c.index])]));
+    term.category = table.categories.get(term.categoryCode) || term.category;
+    term.revision = App.revision_(row[table.revisionAt]);
+    term.updatedAt = App.cell_(row[table.updatedAt]);
+    return term;
+  },
+
+  // 용어의 줄 번호(rows에서의 자리)
+  findTerm_(table, id) {
+    const column = table.at('id');
+    const places = [];
+    if (typeof id === 'string' && id) table.rows.forEach((row, i) => { if (row[column].trim() === id) places.push(i); });
+    if (!places.length) throw App.fail_('not_found', '용어를 찾을 수 없습니다. 그 사이에 삭제되었는지 휴지통을 확인해 주세요.');
+    if (places.length > 1) {
+      throw App.fail_('not_ready', `용어 시트에 용어ID ${id}인 줄이 여러 개 있습니다. 시트에서 겹친 줄의 용어ID를 지우면 새 번호가 붙습니다.`);
+    }
+    return places[0];
+  },
+
+  // 보던 내용과 지금 내용이 다르면 멈춘다. 시트를 직접 고치면 수정번호가 오르지 않으므로 내용도 비교한다.
+  checkSame_(request, table, current) {
+    const before = request.before && typeof request.before === 'object' ? request.before : {};
+    const same = request.revision === current.revision
+      && table.editFields.every((f) => typeof before[f.id] === 'string' && App.cell_(before[f.id]) === current[f.id]);
+    if (same) return;
+    const log = App.readTable_('변경기록').reverse()
+      .find((row) => row['용어ID'] === current.id && row['일시'] === current.updatedAt);
+    throw App.fail_('conflict', '그 사이에 다른 사람이 이 용어를 고쳤습니다.',
+      { current, changedBy: log && request.revision !== current.revision ? log['작업자'] : '' });
+  },
+
+  // 화면에서 받은 값을 다듬는다. 고칠 수 없는 항목이 섞여 있으면 거절한다.
+  cleanValues_(values, editFields) {
+    if (!values || typeof values !== 'object') throw App.fail_('bad_request', '저장할 내용이 없습니다.');
+    const clean = {};
+    for (const [id, value] of Object.entries(values)) {
+      const field = editFields.find((f) => f.id === id);
+      if (!field || typeof value !== 'string') throw App.fail_('bad_request', '저장할 수 없는 항목이 있습니다. 화면을 새로고침해 주세요.');
+      const text = App.cell_(value.normalize('NFC')).replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, '');
+      clean[id] = field.type === '긴 글' ? text : text.replace(/\s*\n\s*/g, ' ');
+    }
+    return clean;
+  },
+
+  checkTerm_(table, term, changed) {
+    const problems = {};
+    for (const field of table.editFields) {
+      const value = term[field.id];
+      if (field.required && !value) problems[field.id] = '꼭 적어야 합니다.';
+      else if (field.id === 'categoryCode' && !table.categories.has(value)) {
+        problems[field.id] = `분야 시트에 없는 코드입니다: ${value}`;
+      } else if (changed.includes(field) && value) {
+        if (value.length > App.TERM_TEXT_LENGTH_) problems[field.id] = `${App.TERM_TEXT_LENGTH_}자 이내로 적어 주세요.`;
+        else if (field.type === '숫자' && !Number.isFinite(Number(value))) problems[field.id] = '숫자로 적어 주세요.';
+        else if (field.type === '그림 주소' && !/^https:\/\//i.test(value)) problems[field.id] = 'https://로 시작하는 주소를 적어 주세요.';
+      }
+    }
+    const names = table.editFields.filter((f) => problems[f.id]).map((f) => f.name);
+    if (names.length) throw App.fail_('invalid_term', `저장하지 못했습니다. 확인할 항목: ${names.join(', ')}`, { fields: problems });
+  },
+
+  // 새로 적은 영문이나 약어가 다른 용어에도 있는지 본다. 대소문자와 띄어쓰기 개수 차이는 무시한다.
+  checkDuplicate_(table, term, changed) {
+    const simple = (text) => text.toLowerCase().replace(/\s+/g, ' ');
+    const ids = ['en', 'abbr'].filter((id) => term[id] && changed.some((f) => f.id === id));
+    if (!ids.length) return;
+    const duplicates = table.rows.map((row) => App.termOf_(table, row))
+      .filter((other) => other.id !== term.id)
+      .map((other) => ({ other, same: ids.filter((id) => simple(other[id]) === simple(term[id])) }))
+      .filter(({ same }) => same.length)
+      .map(({ other, same }) => ({ id: other.id, en: other.en, ko: other.ko, abbr: other.abbr, same }));
+    if (duplicates.length) {
+      throw App.fail_('duplicate', '같은 영문이나 약어가 이미 있습니다.',
+        { duplicates: duplicates.slice(0, 10), count: duplicates.length });
+    }
+  },
+
+  saveTerm_(request, name, table) {
+    const values = App.cleanValues_(request.values, table.editFields);
+    const isNew = request.id === undefined || request.id === null;
+    const place = isNew ? -1 : App.findTerm_(table, request.id);
+    const blank = Object.fromEntries(table.columns.map((c) => [c.id, '']));
+    const current = isNew ? { ...blank, revision: 0 } : App.termOf_(table, table.rows[place]);
+    const changed = table.editFields.filter((f) => f.id in values && values[f.id] !== current[f.id]);
+
+    // 저장된 뒤에 대답만 못 받아 다시 보낸 경우도 여기서 끝난다.
+    if (!isNew && !changed.length) return { ok: true, version: App.dataVersion_(App.props_()), term: current };
+    if (!isNew) App.checkSame_(request, table, current);
+
+    const term = { ...current, ...values, revision: current.revision + 1, updatedAt: App.now_() };
+    App.checkTerm_(table, term, changed);
+    if (request.allowDuplicate !== true) App.checkDuplicate_(table, term, changed);
+    term.category = table.categories.get(term.categoryCode);
+
+    const version = App.writeTerms_(() => {
+      if (isNew) {
+        const number = App.lastTermNumber_(table.rows.map((row) => row[table.at('id')])) + 1;
+        term.id = App.termId_(number);
+        PropertiesService.getScriptProperties().setProperty('LAST_TERM_NUMBER', String(number));
+        const row = table.headers.map(() => '');
+        for (const c of table.columns) row[c.index] = term[c.id];
+        row[table.updatedAt] = term.updatedAt;
+        row[table.revisionAt] = term.revision;
+        App.writeLog_([[term.updatedAt, name, '추가', term.id, '', '', App.label_(term)]]);
+        App.appendRows_(table.sheet, [row]);
+        return;
+      }
+      App.writeLog_(changed.map((f) => [term.updatedAt, name, request.revert === true ? '되돌리기' : '수정',
+        term.id, f.column, current[f.id], term[f.id]]));
+      // 바뀐 칸에만 쓴다. 화면에 보이지 않는 항목과 교사가 더 만든 열은 그대로 남는다.
+      const write = (index, value) => App.writeRows_(table.sheet, place + 2, index + 1, [[value]]);
+      for (const f of changed) write(table.at(f.id), term[f.id]);
+      if (changed.some((f) => f.id === 'categoryCode')) write(table.at('category'), term.category);
+      write(table.updatedAt, term.updatedAt);
+      write(table.revisionAt, term.revision);
+    });
+    return { ok: true, version, term };
+  },
+
+  // 줄 전체를 휴지통에 옮겨 적은 뒤에 지운다.
+  deleteTerm_(request, name, table) {
+    const place = App.findTerm_(table, request.id);
+    const current = App.termOf_(table, table.rows[place]);
+    App.checkSame_(request, table, current);
+    const content = {};
+    table.headers.forEach((title, i) => { if (title && table.rows[place][i]) content[title] = table.rows[place][i]; });
+    const text = JSON.stringify(content);
+    if (text.length > App.CELL_LENGTH_) throw App.fail_('bad_request', '내용이 너무 길어 휴지통에 담을 수 없습니다. 내용을 줄인 뒤 다시 해 주세요.');
+
+    const time = App.now_();
+    const version = App.writeTerms_(() => {
+      App.appendRows_(App.sheet_('휴지통'), [[current.id, current.en, current.ko, text, time, name]]);
+      App.writeLog_([[time, name, '삭제', current.id, '', App.label_(current), '']]);
+      App.deleteRows_(table.sheet, place + 2, 1);
+    });
+    return { ok: true, version };
+  },
+
+  // 휴지통에 담을 때의 내용을 그대로 되살린다. 용어ID도 같으므로 학생의 학습 기록이 다시 이어진다.
+  restoreTerm_(request, name, table) {
+    const trash = App.readTable_('휴지통');
+    const place = request.id ? trash.map((row) => row['용어ID']).lastIndexOf(request.id) : -1;
+    if (place < 0) throw App.fail_('not_found', '휴지통에 없는 용어입니다. 이미 되살렸는지 확인해 주세요.');
+    const id = trash[place]['용어ID'];
+    if (table.rows.some((row) => row[table.at('id')].trim() === id)) {
+      throw App.fail_('bad_request', '같은 용어ID의 용어가 이미 있어 되살릴 수 없습니다.');
+    }
+    let content = null;
+    try {
+      content = JSON.parse(trash[place]['용어 내용']);
+    } catch (error) { /* 아래에서 함께 거절한다. */ }
+    if (!content || typeof content !== 'object') throw App.fail_('bad_request', '휴지통에 적힌 내용을 읽을 수 없습니다. 시트를 확인해 주세요.');
+    const lost = Object.keys(content).filter((title) => !table.headers.includes(title));
+    if (lost.length) throw App.fail_('not_ready', `용어 시트에 없는 제목이 있어 되살릴 수 없습니다: ${lost.join(', ')}`);
+
+    const time = App.now_();
+    const row = table.headers.map((title) => (title && content[title] ? String(content[title]) : ''));
+    const revision = App.revision_(row[table.revisionAt]) + 1;
+    row[table.at('id')] = id;
+    row[table.updatedAt] = time;
+    row[table.revisionAt] = String(revision);
+    const term = App.termOf_(table, row);
+    row[table.revisionAt] = revision; // 다른 줄처럼 숫자로 적는다.
+    const version = App.writeTerms_(() => {
+      App.writeLog_([[time, name, '복구', id, '', '', App.label_(term)]]);
+      App.appendRows_(table.sheet, [row]);
+      App.deleteRows_(App.sheet_('휴지통'), place + 2, 1);
+    });
+    return { ok: true, version, term };
+  },
+
+  label_(term) {
+    return [term.en, term.ko].filter(Boolean).join(' / ');
+  },
+
+  // 최근 5,000건만 남긴다.
+  writeLog_(rows) {
+    const sheet = App.sheet_('변경기록');
+    App.appendRows_(sheet, rows);
+    const extra = sheet.getLastRow() - 1 - App.LOGS_TO_KEEP_;
+    if (extra > 0) App.deleteRows_(sheet, 2, extra);
   },
 
   // ── 시트 읽고 쓰기 ──────────────────────────────────────
@@ -619,25 +931,42 @@ const App = {
     const needsId = rows.map((row) => !row[column].trim() && row.some((cell) => cell.trim()));
     if (!needsId.includes(true)) return;
 
-    const props = PropertiesService.getScriptProperties();
-    const usedIds = [...rows.map((row) => row[column]), ...App.readTable_('휴지통').map((row) => row['용어ID'])];
-    let last = Number(props.getProperty('LAST_TERM_NUMBER') || 0);
-    for (const id of usedIds) {
-      const match = /^T(\d{1,9})$/.exec(id.trim());
-      if (match) last = Math.max(last, Number(match[1]));
-    }
-
+    let last = App.lastTermNumber_(rows.map((row) => row[column]));
     const writes = []; // 이어진 빈 줄은 한 번에 쓴다.
     needsId.forEach((needed, i) => {
       if (!needed) return;
       last += 1;
       if (!needsId[i - 1]) writes.push({ row: i + 2, ids: [] });
-      writes[writes.length - 1].ids.push([`T${String(last).padStart(5, '0')}`]);
+      writes[writes.length - 1].ids.push([App.termId_(last)]);
     });
-    props.setProperty('LAST_TERM_NUMBER', String(last));
+    PropertiesService.getScriptProperties().setProperty('LAST_TERM_NUMBER', String(last));
     const sheet = App.sheet_('용어');
     for (const { row, ids } of writes) App.writeRows_(sheet, row, column + 1, ids);
     SpreadsheetApp.flush();
+  },
+
+  termId_(number) {
+    return `T${String(number).padStart(5, '0')}`;
+  },
+
+  // 지금까지 쓴 가장 큰 번호. ids는 용어 시트에 있는 용어ID이다.
+  lastTermNumber_(ids) {
+    let last = Number(App.props_().LAST_TERM_NUMBER || 0);
+    for (const id of [...ids, ...App.readTable_('휴지통').map((row) => row['용어ID'])]) {
+      const match = /^T(\d{1,9})$/.exec(id.trim());
+      if (match) last = Math.max(last, Number(match[1]));
+    }
+    return last;
+  },
+
+  appendRows_(sheet, rows) {
+    App.writeRows_(sheet, sheet.getLastRow() + 1, 1, rows);
+  },
+
+  // 제목 아래의 줄을 모두 지우면 구글이 오류를 내므로, 그럴 때는 빈 줄을 먼저 더한다.
+  deleteRows_(sheet, row, count) {
+    if (sheet.getMaxRows() - count < 2) sheet.insertRowsAfter(sheet.getMaxRows(), 1);
+    sheet.deleteRows(row, count);
   },
 
   // ── 그 밖의 도구 ────────────────────────────────────────
@@ -650,11 +979,12 @@ const App = {
     return Number(props.DATA_VERSION || 0);
   },
 
-  // 용어나 설정을 바꾼 뒤에 부른다. withLock_ 안에서만 쓴다.
+  // 용어나 설정을 바꾼 뒤에 부른다. withLock_ 안에서만 쓴다. 새 번호를 돌려준다.
   bumpVersion_() {
     SpreadsheetApp.flush();
-    PropertiesService.getScriptProperties()
-      .setProperty('DATA_VERSION', String(App.dataVersion_(App.props_()) + 1));
+    const version = App.dataVersion_(App.props_()) + 1;
+    PropertiesService.getScriptProperties().setProperty('DATA_VERSION', String(version));
+    return version;
   },
 
   // 동시에 고치지 못하게 한 번에 하나씩 처리한다. 안에서 다시 부르지 않는다.
