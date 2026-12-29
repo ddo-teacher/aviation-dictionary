@@ -6,8 +6,9 @@ import { ApiError, createApi } from '../docs/js/api.js';
 import { createSession } from '../docs/js/session.js';
 import { memoryStore } from '../docs/js/store.js';
 import { createGoogle } from './helpers/fake-google.js';
+import { hasWord } from './helpers/has-word.js';
 
-const CODE = 'enter-test-1';
+const CODE = '4826';
 const URL = 'https://example.com/exec';
 
 function setup() {
@@ -68,7 +69,7 @@ test('처음에는 코드를 묻고, 맞으면 용어를 받는다. 코드는 �
   assert.deepEqual(log.slice(1), [['loading'], ['dictionary', ['Lift']], ['problem', null, true]]);
   const saved = await world.store.load();
   assert.ok(saved.key && saved.dictionary);
-  assert.ok(!JSON.stringify(saved).includes(CODE));
+  assert.ok(!hasWord(JSON.stringify(saved), CODE));
   for (const options of world.net.options) {
     assert.equal(options.url, URL);
     assert.equal(options.credentials, 'omit');
@@ -121,7 +122,7 @@ test('인터넷이 끊기거나 받는 중에 실패하면 저장된 자료를 �
 
 test('입장 코드가 바뀌면 용어와 학교 정보를 지우고 새 코드를 묻되 별표는 남긴다', async () => {
   const world = await entered();
-  world.google.answer('changeStudentCode', 'enter-test-2');
+  world.google.answer('changeStudentCode', '7391');
   const { session, log } = start(world);
   await session.open();
   assert.deepEqual(log, [['dictionary', ['Lift']], ['askCode', true]]);
@@ -129,7 +130,7 @@ test('입장 코드가 바뀌면 용어와 학교 정보를 지우고 새 코드
   assert.deepEqual([...(await world.store.loadRecords()).stars.keys()], ['T00001']);
 
   await assert.rejects(session.enter(CODE), { code: 'wrong_code' });
-  await session.enter('enter-test-2');
+  await session.enter('7391');
   assert.deepEqual(log.at(-2), ['dictionary', ['Lift']]);
 });
 
@@ -137,8 +138,8 @@ test('다른 창에서 이미 새 코드로 입장했으면 그 열쇠를 이어
   const world = await entered();
   const { session, log } = start(world);
   await session.open();
-  world.google.answer('changeStudentCode', 'enter-test-2');
-  await world.store.saveKey((await world.api.enter('enter-test-2')).studentKey);
+  world.google.answer('changeStudentCode', '7391');
+  await world.store.saveKey((await world.api.enter('7391')).studentKey);
   await session.refresh();
   assert.ok(!log.some(([name]) => name === 'askCode'));
   assert.deepEqual(log.at(-1), ['problem', null, true]);
@@ -162,7 +163,59 @@ test('오류 신고를 보내고, 열쇠가 거절되면 입장 화면으로 간
   await session.open();
   await session.report('T00001', '=뜻이 이상해요');
   assert.equal(world.google.sheet('오류신고').table.length, 2);
-  world.google.answer('changeStudentCode', 'enter-test-2');
+  world.google.answer('changeStudentCode', '7391');
   await assert.rejects(session.report('T00001', '의견'), ApiError);
   assert.deepEqual(log.at(-1), ['askCode', true]);
+});
+
+test('로그아웃하면 열쇠와 용어만 지우고 학습 기록은 남긴다. 인터넷이 없어도 된다', async () => {
+  const world = await entered();
+  const { session, log } = start(world);
+  await session.open();
+  world.net.break = () => new TypeError('끊김');
+  world.net.calls.length = 0;
+  await session.leave();
+  assert.deepEqual(log.at(-1), ['askCode', false]);
+  assert.deepEqual(world.net.calls, []);
+  assert.deepEqual(await world.store.load(), { key: null, dictionary: null });
+  assert.deepEqual([...(await world.store.loadRecords()).stars.keys()], ['T00001']);
+
+  world.net.break = () => null;
+  const again = start(world);
+  await again.session.open();
+  assert.deepEqual(again.log, [['askCode', false]], '다시 열어도 코드를 묻는다');
+  await session.enter(CODE);
+  assert.deepEqual(log.at(-2), ['dictionary', ['Lift']]);
+});
+
+test('자료를 확인하거나 받는 중에 로그아웃해도 용어가 다시 나타나지 않는다', async () => {
+  for (const moment of ['dataVersion', 'terms']) {
+    const world = await entered();
+    world.google.run('onSheetChange', { changeType: 'EDIT' });
+    const { session, log } = start(world);
+    let left = null;
+    world.net.break = (action) => {
+      if (action === moment) left ??= session.leave();
+      return null;
+    };
+    await session.open();
+    await left;
+    assert.deepEqual(log, [['dictionary', ['Lift']], ['askCode', false]], moment);
+    assert.deepEqual(await world.store.load(), { key: null, dictionary: null });
+  }
+});
+
+test('다른 창에서 새 열쇠를 받았어도 로그아웃하면 모두 지우고, 지우지 못하면 알린다', async () => {
+  const world = await entered();
+  const { session, log } = start(world);
+  await session.open();
+  world.google.answer('changeStudentCode', '7391');
+  await world.store.saveKey((await world.api.enter('7391')).studentKey);
+  const { forget } = world.store;
+  world.store.forget = async () => { throw new Error('저장 공간 오류'); };
+  await assert.rejects(session.leave());
+  assert.ok(!log.some(([name]) => name === 'askCode'));
+  world.store.forget = forget;
+  await session.leave();
+  assert.deepEqual(await world.store.load(), { key: null, dictionary: null });
 });

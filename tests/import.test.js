@@ -8,7 +8,7 @@ import { decodeText, parseTable } from '../docs/js/table-text.js';
 import { createGoogle } from './helpers/fake-google.js';
 import { manyTerms } from './helpers/many-terms.js';
 
-const PASSWORD = 'teacher-test-pw';
+const PASSWORD = 'teacher-test-pw1';
 const HEAD = ['영문', '한글용어', '약어', '해설', '분야', '분야코드'];
 const LIFT = ['Lift', '양력', 'L', '떠받치는 힘', '항공역학', 'AE'];
 const DRAG = ['Drag', '항력', 'D', '방해하는 힘', '항공역학', 'AE'];

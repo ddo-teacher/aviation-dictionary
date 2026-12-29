@@ -4,9 +4,10 @@ import { pbkdf2Sync } from 'node:crypto';
 import test from 'node:test';
 import vm from 'node:vm';
 import { SERVER_CODE, createGoogle } from './helpers/fake-google.js';
+import { hasWord } from './helpers/has-word.js';
 
-const PASSWORD = 'teacher-test-pw';
-const CODE = 'enter-test-1';
+const PASSWORD = 'teacher-test-pw1';
+const CODE = '4826';
 const SCHOOL = '비밀학교표시';
 const LOGO = Buffer.from('비밀로고그림');
 const TERM = { 영문: 'Lift', 한글용어: '비밀용어양력', 약어: '', 해설: '비밀해설\n둘째 줄', 분야코드: 'AE' };
@@ -133,13 +134,13 @@ test('열쇠가 없거나 틀리거나 이전 코드의 열쇠이면 자료가 �
   // 캐시에 자료가 있어도 새지 않는지 보기 위해 먼저 한 번 받아 둔다.
   assert.equal(google.post({ action: 'config', studentKey: oldKey }).ok, true);
   assert.equal(google.post({ action: 'terms', studentKey: oldKey }).ok, true);
-  google.answer('changeStudentCode', 'enter-test-2');
-  const newKey = enter(google, 'enter-test-2');
+  google.answer('changeStudentCode', '7391');
+  const newKey = enter(google, '7391');
   assert.notEqual(newKey, oldKey);
 
   const signature = oldKey.split('.')[2];
   const badKeys = [undefined, null, '', 0, true, [], {}, [newKey], { length: newKey.length }, oldKey, `S.2.${signature}`,
-    'S.2.', newKey.slice(0, -1), `${newKey}A`, `T.${'0'.repeat(64)}`, CODE, 'enter-test-2'];
+    'S.2.', newKey.slice(0, -1), `${newKey}A`, `T.${'0'.repeat(64)}`, CODE, '7391'];
   for (const action of ['config', 'terms', 'dataVersion', 'report']) {
     for (const key of badKeys) {
       for (const field of ['studentKey', 'teacherKey']) {
@@ -212,7 +213,7 @@ test('형식이 잘못된 요청은 속사정을 드러내지 않고 거절한�
 test('비밀번호와 코드는 되돌릴 수 없는 값으로만 저장한다', () => {
   const google = ready();
   const saved = [...google.props.map.values()].join('\n');
-  assert.ok(!saved.includes(PASSWORD) && !saved.includes(CODE));
+  assert.ok(!saved.includes(PASSWORD) && !hasWord(saved, CODE));
   for (const [key, secret] of [['TEACHER_PASSWORD', PASSWORD], ['STUDENT_CODE', CODE]]) {
     const { salt, rounds, hash } = JSON.parse(google.props.map.get(key));
     assert.ok(rounds >= 1000);
@@ -229,19 +230,35 @@ test('짧거나 서로 같은 비밀번호와 코드는 거절하고, 취소하�
   const before = JSON.stringify([...google.props.map]);
   assert.match(google.answer('changePassword', '123456789'), /10자 이상/);
   assert.match(google.answer('changePassword', '   123456789   '), /10자 이상/);
-  assert.match(google.answer('changeStudentCode', '1234567'), /8자 이상/);
-  assert.match(google.answer('changeStudentCode', 'x'.repeat(101)), /100자 이내/);
-  assert.match(google.answer('changeStudentCode', ` ${PASSWORD} `), /교사 비밀번호와 다른/);
-  assert.match(google.answer('changePassword', CODE), /학생 입장 코드와 다른/);
+  assert.match(google.answer('changePassword', `x1${'x'.repeat(99)}`), /100자 이내/);
+  for (const password of ['1234567890', 'abcdefghij', '비밀번호를길게적음12']) {
+    assert.match(google.answer('changePassword', password), /영문과 숫자를 모두/, password);
+  }
+  for (const code of ['482', '48261', 'a826', '４８２６', PASSWORD, '']) {
+    assert.match(google.answer('changeStudentCode', code), /숫자 4자리/, code);
+  }
+  for (const code of ['0000', '1212', '0123', '1234', '7890', '9876', '3210', '1999', '2026']) {
+    assert.match(google.answer('changeStudentCode', code), /알아맞히기 쉬운/, code);
+  }
   assert.equal(google.answer('changePassword', null), '');
   assert.equal(google.answer('changeStudentCode', null), '');
   assert.equal(JSON.stringify([...google.props.map]), before);
 });
 
-test('자모가 풀린 한글로 입력해도 같은 코드로 본다', () => {
+// 새 규칙으로는 정할 수 없는 값을, 예전 서버가 저장한 것처럼 넣는다.
+function saveOld(google, name, secret) {
+  const salt = 'old-salt';
+  google.props.map.set(name, JSON.stringify({ salt, rounds: 1000, hash: pbkdf2Sync(secret, salt, 1000, 32, 'sha256').toString('base64') }));
+}
+
+test('이전 규칙으로 정한 코드와 비밀번호도 바꾸기 전까지 그대로 쓴다', () => {
   const google = ready();
-  google.answer('changeStudentCode', '하늘을나는비행기');
-  assert.ok(enter(google, '하늘을나는비행기'.normalize('NFD')));
+  saveOld(google, 'STUDENT_CODE', '하늘을나는비행기1');
+  saveOld(google, 'TEACHER_PASSWORD', '예전비밀번호는한글로만');
+  assert.ok(enter(google, '하늘을나는비행기1'.normalize('NFD')), '자모가 풀린 한글도 같은 코드로 본다');
+  assert.equal(google.post({ action: 'login', password: '예전비밀번호는한글로만', name: '김교사' }).ok, true);
+  saveOld(google, 'STUDENT_CODE', 'old-code-123');
+  assert.match(google.answer('changePassword', 'old-code-123'), /학생 입장 코드와 다른/);
 });
 
 test('로그인하면 자료를 받고, 로그아웃·2시간·비밀번호 변경으로 풀린다', () => {
@@ -263,11 +280,11 @@ test('로그인하면 자료를 받고, 로그아웃·2시간·비밀번호 변�
 
   const third = login(google);
   const studentKey = enter(google);
-  google.answer('changePassword', 'another-test-pw');
+  google.answer('changePassword', 'another-test-pw2');
   assert.equal(works(third), false);
   assert.equal(google.post({ action: 'login', password: PASSWORD, name: '김교사' }).error, 'wrong_password');
   assert.equal(google.post({ action: 'terms', studentKey }).ok, true, '학생 열쇠는 그대로여야 한다');
-  assert.equal(google.post({ action: 'login', password: 'another-test-pw', name: ' ' }).error, 'bad_request');
+  assert.equal(google.post({ action: 'login', password: 'another-test-pw2', name: ' ' }).error, 'bad_request');
 });
 
 test('교사는 입장 코드 없이 자료를 보지만, 오류 신고는 학생만 보낸다', () => {
@@ -498,7 +515,7 @@ test('용어 5,000개가 캐시에 있어도 열쇠 없이는 나가지 않는�
   const oldKey = enter(google);
   google.post({ action: 'terms', studentKey: oldKey });
   google.post({ action: 'config', studentKey: oldKey });
-  google.answer('changeStudentCode', 'enter-test-2');
+  google.answer('changeStudentCode', '7391');
   for (const action of ['config', 'terms', 'dataVersion']) {
     for (const studentKey of [undefined, oldKey]) {
       const text = google.raw(JSON.stringify({ action, studentKey }));

@@ -3,9 +3,10 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { fitSize, imageType } from '../docs/js/logo.js';
 import { createGoogle } from './helpers/fake-google.js';
+import { hasWord } from './helpers/has-word.js';
 
-const PASSWORD = 'teacher-test-pw';
-const CODE = 'enter-test-1';
+const PASSWORD = 'teacher-test-pw1';
+const CODE = '4826';
 const LIFT = { 영문: 'Lift', 한글용어: '양력', 해설: '힘', 분야: '항공역학', 분야코드: 'AE', 출처: '적어 둔 출처' };
 const NOTE = 'x0123456789ab';
 const NEW_FIELD = { id: NOTE, name: '난이도', type: '선택', required: false, enabled: true, list: true, detail: true, book: false, search: true, options: ['상', '중', '하'] };
@@ -205,8 +206,8 @@ test('로고 크기는 긴 변에 맞추고 작은 그림은 늘리지 않는다
 
 test('교사 화면에서 입장 코드를 바꾸면 이전 열쇠가 풀리고, 코드는 어디에도 남지 않는다', () => {
   const { google, post, student } = ready();
-  const next = 'next-enter-code';
-  assert.equal(post('saveStudentCode', { code: 'short' }).error, 'invalid_setting');
+  const next = '7391';
+  assert.equal(post('saveStudentCode', { code: '1234' }).error, 'invalid_setting');
   assert.equal(post('saveStudentCode', { code: PASSWORD }).error, 'invalid_setting');
   assert.equal(student('terms').ok, true);
   assert.deepEqual(post('saveStudentCode', { code: next }), { ok: true });
@@ -215,7 +216,7 @@ test('교사 화면에서 입장 코드를 바꾸면 이전 열쇠가 풀리고,
   assert.equal(google.post({ action: 'enter', code: next }).ok, true);
   assert.equal(post('teacherData').ok, true, '교사 로그인은 풀리지 않는다');
   const saved = JSON.stringify([[...google.props.map], [...google.cache.map], [...google.sheets.values()].map((s) => s.table), google.logs]);
-  assert.ok(!saved.includes(next));
+  assert.ok(!hasWord(saved, next));
 });
 
 test('오류 신고를 보고 처리 완료로 표시한다', () => {

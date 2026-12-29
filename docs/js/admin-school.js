@@ -126,8 +126,8 @@ export function createSchool({ teacher, reload }) {
   $('code-form').addEventListener('submit', async (event) => {
     event.preventDefault();
     const code = $('code-input').value.normalize('NFC').trim();
-    if ([...code].length < 8) {
-      say('code', '8자 이상으로 정해 주세요.', true);
+    if (!/^[0-9]{4}$/.test(code)) {
+      say('code', '숫자 4자리로 정해 주세요.', true);
       return;
     }
     if (busy || !await ask('학생 입장 코드를 바꿀까요?', [

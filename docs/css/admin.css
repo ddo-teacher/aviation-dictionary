@@ -17,6 +17,7 @@ textarea { display: block; line-height: 1.6; resize: vertical; }
 /* ── 로그인 ── */
 .login { display: flex; flex-direction: column; justify-content: center; gap: 16px; width: 100%; max-width: 420px; min-height: 100%; margin: 0 auto; padding: 24px; }
 .login h1 { font-size: 24px; }
+.login a { color: var(--link); }
 #login-form { display: grid; gap: 6px; }
 #login-form label { margin-top: 8px; font-weight: 700; }
 

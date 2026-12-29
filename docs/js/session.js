@@ -45,7 +45,9 @@ export function createSession({ api, store, view }) {
     const usedKey = key;
     if (!usedKey) return;
     try {
-      if (!saved || (await api.dataVersion(usedKey)).version !== saved.version) {
+      const latest = saved && (await api.dataVersion(usedKey)).version;
+      if (key !== usedKey) return; // 확인하는 사이에 로그아웃했다.
+      if (!saved || latest !== saved.version) {
         const fresh = await download(api, usedKey);
         if (key !== usedKey) return; // 받는 사이에 입장이 풀렸다.
         saved = fresh;
@@ -73,6 +75,15 @@ export function createSession({ api, store, view }) {
     view.askCode(true);
   }
 
+  // 이 기기의 입장 열쇠와 받은 자료를 지운다. 학습 기록은 남는다. 지우지 못하면 오류를 던지고 입장한 채로 둔다.
+  async function leave() {
+    let rest = key;
+    while (rest) rest = await store.forget(rest); // 다른 창에서 새 열쇠를 받았으면 그것도 지운다.
+    key = null;
+    saved = null;
+    view.askCode(false);
+  }
+
   async function report(termId, text) {
     const usedKey = key;
     try {
@@ -83,7 +94,7 @@ export function createSession({ api, store, view }) {
     }
   }
 
-  return { open, enter, refresh, report };
+  return { open, enter, refresh, report, leave };
 }
 
 // 설정과 용어를 함께 받는다. 받는 사이에 자료가 바뀌어 버전이 다르면 한 번 더 받는다.

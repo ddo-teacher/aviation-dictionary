@@ -177,10 +177,17 @@ $('enter-form').addEventListener('submit', async (event) => {
   }
 });
 
+// 숫자 자판으로 시작한다. 예전에 정한 코드에는 글자가 있을 수 있어 글자 자판으로 바꿀 수 있게 한다.
+$('code-letters').addEventListener('click', () => {
+  $('code').inputMode = 'text';
+  $('code-letters').hidden = true;
+  $('code').focus();
+});
+
 // 코드가 틀린 것과 연결이 안 된 것을 분명히 구분해 알린다.
 function enterProblem(error) {
   switch (error.code) {
-    case 'wrong_code': return '입장 코드가 맞지 않습니다. 대문자와 소문자까지 확인해 주세요.';
+    case 'wrong_code': return '입장 코드가 맞지 않습니다. 다시 확인해 주세요.';
     case 'offline': return '서버에 연결하지 못해 코드를 확인하지 못했습니다. 인터넷 연결을 확인해 주세요.';
     case 'code_not_set': return '아직 입장 코드가 정해지지 않았습니다. 선생님께 알려 주세요.';
     case 'too_many': return `틀린 코드가 너무 많이 들어왔습니다. ${error.retryAfter || 60}초 뒤에 다시 해 주세요.`;
@@ -217,6 +224,41 @@ for (const tab of tabs) {
 $('open-settings').addEventListener('click', () => $('settings').showModal());
 for (const button of document.querySelectorAll('[data-close]')) {
   button.addEventListener('click', () => button.closest('dialog').close());
+}
+
+// ── 로그아웃 ──────────────────────────────────────────────
+// 학생용 코드로 확인하던 교사가 교사 화면으로 돌아갈 때 쓴다.
+
+$('logout-part').hidden = sample !== null; // 예시로 볼 때는 입장이 없다.
+$('open-logout').addEventListener('click', () => {
+  $('settings').close();
+  $('logout-message').textContent = '';
+  $('logout').showModal();
+});
+
+$('logout-now').addEventListener('click', async () => {
+  $('logout-now').disabled = true;
+  $('logout-message').textContent = '로그아웃하고 있습니다.';
+  try {
+    const online = await canOpenTeacherPage();
+    await session.leave(); // 창을 닫고 입장 화면을 보여 준다.
+    if (online) window.location.assign('admin.html');
+    else $('enter-message').textContent = '로그아웃했습니다. 인터넷에 연결되지 않아 교사 로그인 화면은 열지 못했습니다.';
+  } catch (error) {
+    console.warn(error);
+    $('logout-message').textContent = '로그아웃하지 못했습니다. 잠시 뒤 다시 해 주세요.';
+  } finally {
+    $('logout-now').disabled = false;
+  }
+});
+
+// 교사 화면은 기기에 저장하지 않으므로 인터넷이 없으면 열 수 없다.
+async function canOpenTeacherPage() {
+  try {
+    return (await fetch('admin.html', { method: 'HEAD', cache: 'no-store', signal: AbortSignal.timeout(4000) })).ok;
+  } catch {
+    return false;
+  }
 }
 
 let reportTerm = null;

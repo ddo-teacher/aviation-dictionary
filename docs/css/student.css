@@ -33,6 +33,7 @@ body { overflow: hidden; }
 .button:disabled { opacity: 0.6; }
 .button-main { border-color: var(--primary); background: var(--primary); color: #FFFFFF; font-weight: 700; }
 .icon-button { border: 0; background: none; }
+.text-button { min-height: 48px; padding: 0 8px; border: 0; background: none; color: var(--text-sub); font-size: 0.875rem; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
 .school :focus-visible { outline-color: #FFFFFF; }
 
 /* ── 기다리는 화면과 입장 화면 ── */
@@ -378,6 +379,9 @@ dialog .button { width: 100%; margin-top: 8px; }
 #install ol, #install ul { margin: 0; padding-left: 20px; }
 #install li + li { margin-top: 4px; }
 #install ul { margin-top: 8px; color: var(--text-sub); font-size: 0.875rem; }
+#logout-part { margin-top: 12px; border-top: 1px solid var(--line); text-align: center; }
+#logout .button-note { margin-top: 8px; }
+#logout-message { min-height: 1.6em; margin-top: 8px; }
 .install-note { margin-top: 12px; padding-left: 10px; border-left: 4px solid var(--accent); }
 #records-message { min-height: 1.6em; margin-top: 8px; }
 #report-term { margin-bottom: 12px; color: var(--text-sub); }
