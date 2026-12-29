@@ -23,9 +23,12 @@ function parseCell(value) {
 
 class FakeSheet {
   constructor(name, google) {
-    Object.assign(this, { name, google, cells: [], maxRows: 1000, maxColumns: 26, reads: 0, writes: 0, checkboxes: 0 });
+    Object.assign(this, { name, google, cells: [], maxRows: 1000, maxColumns: 26, reads: 0, writes: 0, checkboxes: 0, looks: [] });
   }
   getName() { return this.name; }
+  setName(name) { this.google.rename(this, name); return this; }
+  setRowHeight(row, height) { check(row <= this.maxRows && height > 0, '없는 줄'); }
+  setColumnWidth(column, width) { check(column <= this.maxColumns && width > 0, '없는 열'); }
   getMaxRows() { return this.maxRows; }
   getMaxColumns() { return this.maxColumns; }
   insertColumnsAfter(after, count) { check(after <= this.maxColumns, '없는 열'); this.maxColumns += count; }
@@ -68,7 +71,13 @@ class FakeSheet {
     check(column + columns - 1 <= this.maxColumns, '시트의 열 수를 넘음');
     const at = (r, c) => this.cells[row - 1 + r]?.[column - 1 + c]?.value ?? '';
     const display = (value) => (typeof value === 'boolean' ? String(value).toUpperCase() : String(value));
-    return {
+    const look = (name) => (...values) => {
+      this.looks.push([name, row, ...values]);
+      return api;
+    };
+    const api = {
+      ...Object.fromEntries(['setWrap', 'setVerticalAlignment', 'setFontSize', 'setFontWeight', 'setFontColor', 'setBackground', 'setBorder', 'merge']
+        .map((name) => [name, look(name)])),
       getDisplayValues: () => {
         this.reads += 1;
         return Array.from({ length: rows }, (_, r) => Array.from({ length: columns }, (__, c) => display(at(r, c))));
@@ -94,6 +103,7 @@ class FakeSheet {
         }
       },
     };
+    return api;
   }
   // ── 테스트에서 쓰는 도구 ──
   get table() { return this.cells.map((row) => row.map((cell) => cell.value)); }
@@ -226,13 +236,25 @@ export function createGoogle() {
   const logs = [];
   const hmacCalls = { count: 0 };
 
+  const reorder = (list) => {
+    sheets.clear();
+    for (const [name, sheet] of list) sheets.set(name, sheet);
+  };
   const book = {
     getId: () => bookFile.getId(),
     getSheetByName: (name) => sheets.get(name) ?? null,
-    insertSheet: (name) => {
+    // place는 시트를 끼워 넣을 자리(0이 맨 앞). 없으면 맨 뒤에 만든다.
+    insertSheet: (name, place = sheets.size) => {
       check(!sheets.has(name), '같은 이름의 시트가 있음');
-      sheets.set(name, new FakeSheet(name));
+      const list = [...sheets];
+      list.splice(place, 0, [name, new FakeSheet(name, book)]);
+      reorder(list);
       return sheets.get(name);
+    },
+    rename: (sheet, name) => {
+      check(!sheets.has(name), '같은 이름의 시트가 있음');
+      reorder([...sheets].map(([old, each]) => [each === sheet ? name : old, each]));
+      sheet.name = name;
     },
     toast: (message) => toasts.push(message),
   };
@@ -317,7 +339,7 @@ export function createGoogle() {
   const raw = (body) => context.doPost({ postData: { contents: body, type: 'text/plain' } }).text;
 
   return {
-    clock, props, cache, drive, sheets, lock, ui, toasts, triggers, logs, hmacCalls,
+    book, clock, props, cache, drive, sheets, lock, ui, toasts, triggers, logs, hmacCalls,
     run: (name, ...args) => context[name](...args),
     sheet: (name) => sheets.get(name),
     raw,

@@ -50,11 +50,11 @@ test('전역에는 App 하나만 있고 Loader가 부르는 이름이 모두 있
   assert.ok(Buffer.byteLength(SERVER_CODE) < 100 * 1024);
 });
 
-test('처음 설정은 시트 7개를 만들고, 다시 눌러도 자료를 건드리지 않는다', () => {
+test('처음 설정은 자료 시트 7개와 활용설명서를 만들고, 다시 눌러도 자료를 건드리지 않는다', () => {
   const google = createGoogle();
   google.run('updateServer');
   google.run('setup');
-  assert.deepEqual([...google.sheets.keys()], ['용어', '분야', '항목설정', '설정', '휴지통', '변경기록', '오류신고']);
+  assert.deepEqual([...google.sheets.keys()], ['활용설명서', '용어', '분야', '항목설정', '설정', '휴지통', '변경기록', '오류신고']);
   assert.deepEqual(google.sheet('용어').table[0], [
     '용어ID', '영문', '한글용어', '약어', '해설', '분야', '분야코드',
     '한글 발음', '예문', '관련 용어', '중요도', '그림 주소', '출처', '수정일시', '수정번호',

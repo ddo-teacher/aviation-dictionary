@@ -89,6 +89,9 @@ button.row .cell-en { font-family: var(--font); font-weight: 700; }
 
 /* 화면 배율을 키운 노트북에서도 세 칸이 모두 보이게 목록을 줄인다. */
 @media (max-width: 1279px) {
+  .top { gap: 8px; }
+  .tabs { margin-left: 0; }
+  .tabs button { min-width: 48px; padding: 4px 6px; }
   #terms.is-editing { grid-template-columns: minmax(0, 1fr) 340px 362px; gap: 12px; }
   .is-editing .row { grid-template-columns: 1fr 1fr; }
   .is-editing .cell-abbr, .is-editing .cell-category { display: none; }
@@ -203,3 +206,20 @@ dialog h2 { margin-bottom: 12px; padding: 10px; border: 2px solid var(--sky-line
   .is-book #app:not([hidden]), .is-book #app > main, .is-book #book, .is-book #book-side, .is-book #book-view { display: block; height: auto; min-width: 0; padding: 0; overflow: visible; border: 0; }
   .is-book #book-view > .book { zoom: 1; display: block; }
 }
+
+/* ── 사용 설명서 ── */
+.guide { display: grid; grid-template-columns: 220px minmax(0, 860px); align-items: start; gap: 24px; font-size: 15px; }
+.guide nav { position: sticky; top: 0; display: grid; gap: 2px; }
+.guide nav h2 { padding: 0 12px 8px; }
+.guide nav a { padding: 9px 12px; border-radius: 12px; color: var(--text); text-decoration: none; }
+.guide nav a:hover { background: var(--sky); color: var(--link); }
+.guide .step { justify-items: stretch; gap: 12px; padding: 18px; line-height: 1.7; }
+.guide .step h3 { font-size: 17px; }
+.guide ol, .guide ul { margin: 0; padding-left: 1.6em; }
+.guide li + li { margin-top: 4px; }
+.guide ::marker { color: var(--link); font-weight: 700; }
+.guide table { width: 100%; border-collapse: collapse; }
+.guide td:last-child { width: auto; white-space: normal; }
+.guide tbody th { width: 30%; font-weight: 400; }
+.guide .ui { color: var(--link); }
+.guide-tip { padding: 10px 14px; border: 2px solid var(--sky-line); border-radius: 12px; background: var(--sky); }
