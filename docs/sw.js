@@ -5,7 +5,7 @@
 
 const PREFIX = 'aviation-dictionary-';
 // 여기부터는 `npm run offline`이 적는다. 손으로 고치지 않는다.
-const RELEASE = '964feb82867ea3b7';
+const RELEASE = 'f5578baa17958724';
 const FILES = {
   'css/book.css': '114a1aeabcb694c0',
   'css/common.css': 'cf3a7eb96009af9e',
@@ -43,7 +43,7 @@ const FILES = {
   'js/student.js': '715b053eb991f97d',
   'js/term-view.js': 'cae5ff8e69b5fe2d',
   'js/update.js': '4db202e65c991f0d',
-  'js/version.js': 'f81ec779fb45c7bb',
+  'js/version.js': 'ce82da755b520523',
   'js/virtual-list.js': 'b3eed3dea38cd1bf',
   'manifest.webmanifest': '47638b7984eedb2f',
   'vendor/qrcode.js': 'ea91d7118a539528',

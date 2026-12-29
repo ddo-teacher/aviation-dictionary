@@ -52,7 +52,7 @@ textarea { display: block; line-height: 1.6; resize: vertical; }
 #term-list li { position: absolute; left: 0; width: 100%; }
 #term-list li::before { content: ''; position: absolute; inset: 0 auto 0 0; width: 4px; background: var(--category); }
 .row { display: grid; grid-template-columns: 3fr 2.5fr 90px 1.2fr 130px; align-items: center; gap: 12px; width: 100%; padding: 0 12px 0 16px; text-align: left; }
-.is-editing .row { grid-template-columns: 3fr 2.5fr 60px 40px; gap: 8px; }
+.is-editing .row { grid-template-columns: 3fr 2.5fr 56px 72px; gap: 8px; }
 .is-editing .cell-updated, .is-editing .category-name { display: none; }
 #list-head { position: sticky; top: 0; z-index: 1; height: 32px; border-bottom: 2px solid var(--line); background: var(--label); font-size: 13px; font-weight: 700; }
 #list-head > span { font-weight: 700; }
