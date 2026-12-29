@@ -13,7 +13,7 @@
 <body>
   <!-- 로그인 화면: 학교명과 로고는 로그인한 뒤에만 보인다. -->
   <main id="login" class="login">
-    <h1>항공용어사전 교사 화면</h1>
+    <h1 class="title-box">항공용어사전 교사 화면</h1>
     <p id="login-note" role="status">불러오는 중입니다.</p>
     <form id="login-form" hidden>
       <label for="login-name">이름</label>
@@ -25,6 +25,7 @@
       <button id="login-button" class="button button-main" type="submit">로그인</button>
     </form>
     <button id="login-retry" class="button button-main" type="button" hidden>다시 시도</button>
+    <p><a href="./">학생 화면으로 가기</a></p>
   </main>
 
   <div id="app" hidden>
@@ -207,9 +208,9 @@
         </section>
         <form id="code-form" class="step" aria-labelledby="code-title">
           <h2 id="code-title">학생 입장 코드 바꾸기</h2>
-          <p class="note">바꾸면 모든 학생이 새 코드를 입력해야 합니다. 학생의 학습 기록은 지워지지 않습니다. 지금 코드는 다시 볼 수 없습니다.</p>
-          <label for="code-input">새 입장 코드 (8자 이상)</label>
-          <input id="code-input" type="text" maxlength="100" autocomplete="off" autocapitalize="off" spellcheck="false">
+          <p class="note">바꾸면 모든 학생이 새 코드를 입력해야 합니다. 학생의 학습 기록은 지워지지 않습니다. 지금 코드는 다시 볼 수 없습니다. 1234, 0000, 연도처럼 알아맞히기 쉬운 숫자는 쓸 수 없습니다.</p>
+          <label for="code-input">새 입장 코드 (숫자 4자리)</label>
+          <input id="code-input" type="text" inputmode="numeric" maxlength="4" autocomplete="off" autocapitalize="off" spellcheck="false">
           <div class="save-bar">
             <button class="button button-main" type="submit">입장 코드 바꾸기</button>
             <p id="code-message" class="message" role="status"></p>

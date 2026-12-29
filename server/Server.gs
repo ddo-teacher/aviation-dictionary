@@ -38,7 +38,7 @@
 //
 // 이름이 _로 끝나는 것은 이 파일 안에서만 쓴다.
 const App = {
-  VERSION: '0.4.0',
+  VERSION: '0.5.0',
 
   // ── 정해 둔 값 ──────────────────────────────────────────
 
@@ -128,8 +128,10 @@ const App = {
   },
 
   changePassword() {
-    App.askSecret_('교사 비밀번호 정하기', '새 비밀번호를 10자 이상 입력해 주세요.\n기존 로그인은 모두 풀립니다.', 10,
+    App.askSecret_('교사 비밀번호 정하기', '새 비밀번호를 영문과 숫자를 섞어 10자 이상 입력해 주세요.\n기존 로그인은 모두 풀립니다.',
       (password) => {
+        const problem = App.passwordProblem_(password);
+        if (problem) return problem;
         const props = App.props_();
         if (App.matches_(password, props.STUDENT_CODE)) return '학생 입장 코드와 다른 비밀번호를 정해 주세요.';
         PropertiesService.getScriptProperties().setProperties({
@@ -142,14 +144,15 @@ const App = {
   },
 
   changeStudentCode() {
-    App.askSecret_('학생 입장 코드 정하기', '새 입장 코드를 8자 이상 입력해 주세요.\n모든 학생이 새 코드를 다시 입력해야 합니다.', 8,
+    App.askSecret_('학생 입장 코드 정하기', '새 입장 코드를 숫자 4자리로 입력해 주세요.\n모든 학생이 새 코드를 다시 입력해야 합니다.',
       App.setStudentCode_);
   },
 
   // 시트 메뉴와 교사 화면이 함께 쓴다. withLock_ 안에서 부른다. 정할 수 없으면 까닭을 돌려준다.
   setStudentCode_(code) {
+    const problem = App.studentCodeProblem_(code);
+    if (problem) return problem;
     const props = App.props_();
-    if (App.matches_(code, props.TEACHER_PASSWORD)) return '교사 비밀번호와 다른 입장 코드를 정해 주세요.';
     PropertiesService.getScriptProperties().setProperties({
       STUDENT_CODE: App.makeHash_(code),
       CODE_NUMBER: String(Number(props.CODE_NUMBER || 0) + 1), // 이전 입장 열쇠를 모두 무효로 한다.
@@ -404,19 +407,36 @@ const App = {
     return `${content}.${Utilities.base64EncodeWebSafe(sign)}`;
   },
 
+  // ── 비밀번호와 코드의 규칙 ──────────────────────────────
+
+  // 새로 정할 때만 검사한다. 이전 규칙으로 정한 비밀번호와 코드는 바꾸기 전까지 그대로 쓸 수 있다.
+  // 쓸 수 있으면 null, 없으면 까닭을 돌려준다.
+  passwordProblem_(password) {
+    const length = [...password].length;
+    if (length < 10) return '비밀번호는 10자 이상으로 정해 주세요.';
+    if (length > App.MAX_SECRET_LENGTH_) return `비밀번호는 ${App.MAX_SECRET_LENGTH_}자 이내로 정해 주세요.`;
+    if (!/[A-Za-z]/.test(password) || !/[0-9]/.test(password)) return '비밀번호에 영문과 숫자를 모두 넣어 주세요.';
+    return null;
+  },
+
+  // 숫자 4자리는 1만 가지뿐이므로 누구나 먼저 넣어 볼 값은 막는다.
+  studentCodeProblem_(code) {
+    if (!/^[0-9]{4}$/.test(code)) return '입장 코드는 숫자 4자리로 정해 주세요.';
+    const easy = /^(..)\1$/.test(code) // 0000, 1212
+      || '01234567890'.includes(code) || '09876543210'.includes(code) // 1234, 4321
+      || /^(19|20)/.test(code); // 연도
+    return easy ? '알아맞히기 쉬운 코드입니다. 0000, 1212, 1234, 연도 같은 숫자는 피해 주세요.' : null;
+  },
+
   // ── 비밀번호 변환 ───────────────────────────────────────
 
-  askSecret_(title, message, minLength, save) {
+  askSecret_(title, message, save) {
     const ui = SpreadsheetApp.getUi();
     const answer = ui.prompt(title, message, ui.ButtonSet.OK_CANCEL);
     if (answer.getSelectedButton() !== ui.Button.OK) return;
     const secret = answer.getResponseText().normalize('NFC').trim();
-    const length = [...secret].length;
-    let problem = null;
-    if (length < minLength) problem = `${minLength}자 이상으로 정해 주세요. 바뀌지 않았습니다.`;
-    else if (length > App.MAX_SECRET_LENGTH_) problem = `${App.MAX_SECRET_LENGTH_}자 이내로 정해 주세요. 바뀌지 않았습니다.`;
-    else problem = App.withLock_(30000, () => save(secret));
-    ui.alert(problem || '저장했습니다. 저장한 값은 다시 볼 수 없으니 따로 적어 두세요.');
+    const problem = App.withLock_(30000, () => save(secret));
+    ui.alert(problem ? `${problem}\n바뀌지 않았습니다.` : '저장했습니다. 저장한 값은 다시 볼 수 없으니 따로 적어 두세요.');
   },
 
   // 화면에서 받은 비밀번호나 코드. 쓸 수 없는 값이면 빈 글자를 돌려준다.
@@ -1384,8 +1404,6 @@ const App = {
   // 정한 코드는 변환한 값만 저장하고, 대답과 기록에도 넣지 않는다.
   saveStudentCode_(request, name) {
     const code = App.cleanSecret_(request.code);
-    const length = [...code].length;
-    if (length < 8 || length > App.MAX_SECRET_LENGTH_) throw App.invalidSetting_(`입장 코드는 8자 이상 ${App.MAX_SECRET_LENGTH_}자 이내로 정해 주세요.`);
     const problem = App.setStudentCode_(code);
     if (problem) throw App.invalidSetting_(problem);
     App.writeSettingLog_(name, '학생 입장 코드를 바꿈');

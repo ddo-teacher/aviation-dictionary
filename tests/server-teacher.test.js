@@ -4,8 +4,8 @@ import test from 'node:test';
 import { makeTeacherDictionary } from '../docs/js/data.js';
 import { createGoogle } from './helpers/fake-google.js';
 
-const PASSWORD = 'teacher-test-pw';
-const CODE = 'enter-test-1';
+const PASSWORD = 'teacher-test-pw1';
+const CODE = '4826';
 const LIFT = { 영문: 'Lift', 한글용어: '양력', 약어: 'L', 해설: '떠받치는 힘\n둘째 줄', 분야: '항공역학', 분야코드: 'AE', 출처: '꺼진 항목의 값' };
 const DRAG = { 영문: 'Drag', 한글용어: '항력', 약어: 'D', 해설: '방해하는 힘', 분야: '항공역학', 분야코드: 'AE' };
 const NEW = { en: 'Flap', ko: '플랩', abbr: 'FLP', description: '양력을 늘리는 장치', categoryCode: 'AF' };
@@ -76,7 +76,7 @@ test('로그인하지 않은 요청은 모두 거절하고 시트를 바꾸지 �
   google.clock.now += 2 * 3600 * 1000;
   refuse(teacher.teacherKey, '2시간 지남');
   const next = login(google);
-  google.answer('changePassword', 'another-test-pw');
+  google.answer('changePassword', 'another-test-pw2');
   refuse(next.teacherKey, '비밀번호 바뀜');
 
   assert.equal(tables(google), before);

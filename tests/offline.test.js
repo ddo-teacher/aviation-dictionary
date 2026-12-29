@@ -22,7 +22,7 @@ test('sw.js의 파일 목록이 지금 파일과 같다', () => {
 test('학생 화면과 A4 출력에 쓰는 파일이 모두 들어 있고, 교사 화면은 없다', () => {
   const files = findFiles();
   for (const path of ['index.html', 'js/student.js', 'js/cards.js', 'js/quiz.js', 'js/mine-print.js', 'js/book-pages.js', 'js/book-plan.js',
-    'vendor/qrcode.js', 'css/book.css', 'fonts/B612-Bold.woff2', 'fonts/B612Mono-Regular.woff2',
+    'vendor/qrcode.js', 'css/book.css',
     'fonts/Pretendard-Regular.subset.woff2', 'fonts/Pretendard-Bold.subset.woff2']) assert.ok(files.includes(path), path);
   assert.deepEqual(files.filter((path) => /admin|preview|config|sw\.js|teacher/.test(path)), []);
   for (const path of files) assert.ok(existsSync(join(DOCS, path)), `${path} 파일이 없습니다.`);
