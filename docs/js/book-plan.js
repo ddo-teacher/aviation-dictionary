@@ -119,6 +119,32 @@ export function makeIndex(kind, placed) {
   return groups.filter((group) => group.items.length);
 }
 
+// ── 어휘 설명 ─────────────────────────────────────────────
+
+const LONG_SAMPLE = 150; // 예시로 쓰기에 긴 글자 수
+
+// 보는 법을 알려 줄 예시 용어. 적힌 항목이 가장 많은 것을 고르고, 같으면 해설이 길지 않은 것, 앞에 있는 것을 고른다.
+export function pickSample(terms, fields, read) {
+  let best = null;
+  for (const term of terms) {
+    const values = fields.map((field) => read(field, term)).filter(Boolean);
+    const score = values.length + (values.some((value) => value.length > LONG_SAMPLE) ? 0 : 0.5);
+    if (!best || score > best.score) best = { term, score };
+  }
+  return best?.term ?? null;
+}
+
+const MEANINGS = {
+  en: '영어로 적은 용어입니다.',
+  ko: '우리말로 적은 용어입니다.',
+  abbr: '영문을 줄여 쓴 말입니다. 네모 안에 적습니다.',
+  description: '용어의 뜻을 풀어 쓴 글입니다.',
+  categoryCode: '용어가 속한 분야의 코드입니다.',
+  category: '용어가 속한 분야의 이름입니다.',
+};
+// 그 밖의 항목은 본문에 항목 이름이 함께 적힌다.
+export const meaningOf = (field) => MEANINGS[field.id] ?? `'${field.name}' 뒤에 적은 내용입니다.`;
+
 // ── 글 줄이기 ─────────────────────────────────────────────
 
 // max자 안에서 문장이 끝나는 곳까지만 남긴다. 그런 곳이 없으면 띄어쓰기에서 끊고 …을 붙인다.

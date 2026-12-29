@@ -67,6 +67,19 @@
 .book-rule { padding: 0 0 1.6mm 4mm; text-indent: -4mm; }
 .book-rule::before { content: '·'; display: inline-block; width: 4mm; text-indent: 0; text-align: center; }
 .book-code-row { display: grid; grid-template-columns: 24mm 1fr auto; gap: 3mm; padding: 1mm 0; border-top: 0.2mm solid #D5DCE3; }
+.book-code-row.is-pair { grid-template-columns: auto 1fr auto auto 1fr auto; }
+.book-code-row.is-pair .book-code { min-width: 13mm; }
+.book-code-row.is-pair .book-count:not(:last-child) { padding-right: 5mm; }
+.book-guide .book-chapter { padding: 4mm 0 2.5mm; }
+.is-A5 .book-guide .book-chapter { padding: 2.5mm 0 1.5mm; font-size: 1.5em; }
+.is-A5 .book-guide .book-rule { padding-bottom: 0.6mm; }
+.is-A5 .book-guide .book-code-row { padding: 0.5mm 0; }
+.is-A5 .book-guide .book-sample-row { padding: 0.4mm 0; }
+.book-sample > .book-entry { margin-bottom: 2mm; padding: 2mm 3mm; border: 0.2mm solid #52616F; }
+.book-mark { margin-right: 0.35em; padding: 0 0.4em; border-radius: 0.6mm; background: #0B5C8A; color: #FFFFFF; font: 700 7pt/1 var(--font); }
+.book-sample-row { display: grid; grid-template-columns: 4mm 24mm 1fr; align-items: baseline; gap: 3mm; padding: 0.7mm 0; border-top: 0.2mm solid #D5DCE3; }
+.book-sample-row > .book-mark { margin: 0; padding: 0; line-height: 1.5; text-align: center; }
+.book-sample-name { font-weight: 700; }
 .book-toc-row { display: flex; align-items: baseline; gap: 2mm; padding: 1mm 0; }
 .book-toc-row .book-code { flex: none; min-width: 14mm; }
 .book-dots { flex: 1; min-width: 4mm; border-bottom: 0.3mm dotted #52616F; }

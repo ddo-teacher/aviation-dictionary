@@ -2,7 +2,7 @@
 // 그래서 차례와 찾아보기에 적는 쪽 번호가 정확하다. 쪽 번호는 표지를 1쪽으로 세므로 PDF의 쪽 번호와 같다.
 import { qrcode } from '../vendor/qrcode.js';
 import {
-  PAPERS, bookFields, cardPages, createFiller, edgeMark, groupTerms, letterName, makeExam, makeIndex, pickTerms, rangeName, shorten,
+  PAPERS, bookFields, cardPages, createFiller, edgeMark, groupTerms, letterName, makeExam, makeIndex, meaningOf, pickSample, pickTerms, rangeName, shorten,
 } from './book-plan.js';
 import { categoryOf } from './data.js';
 import { make } from './dom.js';
@@ -11,6 +11,8 @@ const BATCH = 40; // 한 번에 높이를 재는 용어 수
 const SPARE = 6; // 인쇄할 때 글자 너비가 조금 달라져도 넘치지 않게 단마다 남겨 두는 높이(px)
 const PREVIEW_PAGES = 4; // 미리보기에 만들 본문 쪽 수
 const IMAGE_WAIT = 10000;
+const SAMPLE_TEXT = 150; // 어휘 설명의 예시에 적을 긴 글의 글자 수
+const MANY_CODES = 5; // 분야가 이보다 많으면 한 줄에 둘씩 놓아 어휘 설명까지 한 쪽에 담는다
 const SHORT = 60; // 단어장의 '짧은 해설' 글자 수
 const number = (n) => n.toLocaleString('ko-KR');
 
@@ -261,7 +263,8 @@ function labelled(field, value) {
 }
 
 // 사전형의 용어 하나. 항목은 항목 설정의 순서를 따른다. 긴 글은 새 줄에서 시작한다.
-function makeEntry(term, fields, read) {
+// mark(field)가 있으면 그 결과를 항목 바로 앞에 붙인다.
+function makeEntry(term, fields, read, mark) {
   const box = make('div', { class: 'book-entry', 'data-id': term.id });
   let line = null;
   for (const field of fields) {
@@ -279,10 +282,21 @@ function makeEntry(term, fields, read) {
       line = make('p', { class: `book-line${field.type === '긴 글' ? ' is-long' : ''}` });
       box.append(line);
     } else line.append(' ');
-    line.append(...labelled(field, value));
+    line.append(...(mark ? [mark(field)] : []), ...labelled(field, value));
   }
   if (!box.childNodes.length) box.append(make('p', { class: 'book-line' }, make('span', { class: 'book-en', text: term.en || term.ko })));
   return box;
+}
+
+// 본문에서 고른 예시 하나에 번호를 붙이고, 번호마다 무엇인지 적는다. 본문과 같은 함수로 그려 모양이 늘 같다.
+function makeSample(term, fields, read) {
+  const shown = fields.filter((field) => field.type !== '그림 주소' && read(field, term));
+  const numberOf = (field) => make('span', { class: 'book-mark', text: String(shown.indexOf(field) + 1) });
+  const readShort = (field, one) => (field.type === '긴 글' ? shorten(read(field, one), SAMPLE_TEXT) : read(field, one));
+  return make('div', { class: 'book-sample' },
+    makeEntry(term, shown, readShort, numberOf),
+    ...shown.map((field) => make('div', { class: 'book-sample-row' },
+      numberOf(field), make('span', { class: 'book-sample-name', text: field.name }), make('span', { text: meaningOf(field) }))));
 }
 
 // ── 네 가지 모양 ──────────────────────────────────────────
@@ -325,14 +339,21 @@ async function makeDictionaryBook(press, { dictionary, options, terms, logo, add
     `바깥쪽 가장자리의 글자는 그 쪽에 실린 용어의 첫 ${sort === 'ko' ? '자음' : '알파벳'}입니다.`,
     '책 뒤의 찾아보기에서 약어와 한글용어로 쪽 번호를 찾을 수 있습니다.',
   ];
+  const codeCells = (c) => [make('span', { class: 'book-code', text: c.code || '-' }),
+    make('span', { text: c.name }), make('span', { class: 'book-count', text: `${number(counts.get(c.code))}개` })];
+  const half = Math.ceil(codes.length / 2);
+  const codeRows = codes.length > MANY_CODES
+    ? codes.slice(0, half).map((c, i) => block('book-code-row is-pair', ...codeCells(c), ...(codes[half + i] ? codeCells(codes[half + i]) : [])))
+    : codes.map((c) => block('book-code-row', ...codeCells(c)));
+  const sample = pickSample(groups.flatMap((g) => g.terms), fields.filter((f) => f.type !== '그림 주소'), read);
   await press.flow({
     kind: 'guide', columns: 1,
     items: [
       heading('일러두기'),
       ...rules.map((text) => block('book-rule', text)),
       heading('분야코드'),
-      ...codes.map((c) => block('book-code-row', make('span', { class: 'book-code', text: c.code || '-' }),
-        make('span', { text: c.name }), make('span', { class: 'book-count', text: `${number(counts.get(c.code))}개` }))),
+      ...codeRows,
+      ...(sample ? [heading('어휘 설명'), { make: () => makeSample(sample, fields, read) }] : []),
     ],
   });
 

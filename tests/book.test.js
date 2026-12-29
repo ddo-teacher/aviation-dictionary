@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import {
   bookFields, cardPages, createFiller, edgeMark, groupTerms, importanceValues, makeExam, makeIndex, newExamNumber, pickTerms, rangeName, readExamNumber,
-  shorten, splitMeanings,
+  meaningOf, pickSample, shorten, splitMeanings,
 } from '../docs/js/book-plan.js';
 import { makeDictionary } from '../docs/js/data.js';
 import { SAMPLE_DATA } from '../docs/js/sample-data.js';
@@ -63,6 +63,18 @@ test('긴 해설은 문장이나 낱말에서 끊는다', () => {
   assert.equal(shorten('첫 문장은 여기에서 끝난다. 둘째 문장은 길어서 다 들어가지 않는다.', 20), '첫 문장은 여기에서 끝난다.');
   assert.equal(shorten('비율은 1.5배이며 이 문장은 끝나지 않고 계속 이어진다', 12), '비율은 1.5배이며…');
   assert.ok([...shorten('띄어쓰기가없는아주긴글'.repeat(10), 30)].length <= 31);
+});
+
+test('어휘 설명의 예시는 적힌 항목이 가장 많고 길지 않은 앞의 용어이다', () => {
+  const fields = [{ id: 'en', name: '영문' }, { id: 'abbr', name: '약어' }, { id: 'description', name: '해설' }];
+  const read = (field, term) => term[field.id] ?? '';
+  const list = [{ id: 'a', en: 'A', description: '뜻' }, { id: 'b', en: 'B', abbr: 'B', description: '긴 뜻'.repeat(100) },
+    { id: 'c', en: 'C', abbr: 'C', description: '뜻' }, { id: 'd', en: 'D', abbr: 'D', description: '뜻' }];
+  assert.equal(pickSample(list, fields, read).id, 'c');
+  assert.equal(pickSample(list.slice(0, 2), fields, read).id, 'b', '긴 글이라도 항목이 많은 것이 먼저다');
+  assert.equal(pickSample([], fields, read), null);
+  assert.match(meaningOf(fields[1]), /줄여/);
+  assert.match(meaningOf({ id: 'x1', name: '어원' }), /'어원' 뒤에/);
 });
 
 test('시험지 번호가 같으면 같은 문제가 나오고, 내용이 바뀌면 확인 번호가 달라진다', () => {
