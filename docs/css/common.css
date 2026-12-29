@@ -63,6 +63,7 @@
 }
 
 * { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; } /* 휴대폰이 글자를 키우면 책의 높이를 잘못 잰다. */
 [hidden] { display: none !important; }
 
 body {

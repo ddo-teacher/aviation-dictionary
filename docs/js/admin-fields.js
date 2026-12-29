@@ -1,7 +1,7 @@
 // 교사 화면의 항목 관리와 분야 관리
 import { describeProblem } from './admin-editor.js';
 import { ask } from './ask.js';
-import { icon, make } from './dom.js';
+import { icon, make, nameCells } from './dom.js';
 import { NEW_COLORS } from './import-plan.js';
 
 const $ = (id) => document.getElementById(id);
@@ -61,6 +61,7 @@ function createListForm({ name, read, makeCells, blank, save, teacher, reload })
           draw();
         },
       }).map((content) => make('td', {}, ...[content].flat())))));
+    nameCells($(`${name}-rows`));
     update();
   }
 

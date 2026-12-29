@@ -1,7 +1,7 @@
 // 교사 화면의 엑셀 가져오기: 표 넣기 → 열 짝짓기 → 미리보기 → 나누어 보내기
 import { describeProblem } from './admin-editor.js';
 import { ask } from './ask.js';
-import { make } from './dom.js';
+import { make, nameCells } from './dom.js';
 import {
   NEW_COLORS, createImportRun, findHeader, matchColumns, planImport, rowsToSend, targetsOf,
 } from './import-plan.js';
@@ -108,6 +108,7 @@ export function createImporter({ teacher, reload }) {
       if (target.id === 'category') label.append(make('span', { class: 'required', text: ' 분야코드와 맞는지 확인' }));
       return make('tr', { 'data-id': target.id }, label, make('td', {}, select), make('td', { class: 'sample', text: sample(columns[target.id]) }));
     }));
+    nameCells($('import-columns'));
     const left = names.filter((_, i) => !Object.values(columns).includes(i));
     $('import-left').textContent = left.length
       ? `가져오지 않는 열: ${left.join(', ')}. 필요하면 [항목·분야]에서 항목을 추가한 뒤 다시 하세요.` : '';
@@ -153,6 +154,7 @@ export function createImporter({ teacher, reload }) {
         make('td', {}, name, ...(same ? [make('p', { class: 'note', text: `이름이 같은 분야 ${same.code}이(가) 이미 있습니다.` })] : [])),
         make('td', {}, color), make('td', { text: `${number(first.count)}개` }));
     }));
+    nameCells($('import-codes'));
   }
   $('import-codes-all').addEventListener('click', () => {
     for (const code of codes.values()) code.use = true;
@@ -204,6 +206,7 @@ export function createImporter({ teacher, reload }) {
     box.replaceChildren(...rows.slice(0, shown).map((item) => make('tr', {},
       make('td', { text: item.line }), make('td', { class: 'en', text: item.values.en ?? '' }), make('td', { text: item.values.ko ?? '' }),
       make('td', { class: 'code', text: item.code || item.raw.categoryCode || '' }), make('td', { class: 'changes' }, ...about(item)))));
+    nameCells(box);
     $('import-more').hidden = rows.length <= shown;
 
     const total = counts.new + (isOverwrite() ? differs : 0);
@@ -255,6 +258,7 @@ export function createImporter({ teacher, reload }) {
     $('import-failed').closest('table').hidden = !failed.length;
     $('import-failed').replaceChildren(...failed.map((item) => make('tr', {},
       make('td', { text: item.line }), make('td', { text: item.name }), make('td', { text: item.reason }))));
+    nameCells($('import-failed'));
   }
 
   async function send() {

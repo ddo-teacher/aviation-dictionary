@@ -1,7 +1,7 @@
 // 교사 화면의 휴지통, 변경 기록, 오류 신고
 import { describeProblem, sendTerm } from './admin-editor.js';
 import { ask } from './ask.js';
-import { make } from './dom.js';
+import { make, nameCells } from './dom.js';
 import { groupHistory, revertChanges } from './term-edit.js';
 
 const $ = (id) => document.getElementById(id);
@@ -16,6 +16,7 @@ function createTable(name) {
     },
     draw(rows) {
       $(`${name}-rows`).replaceChildren(...rows);
+      nameCells($(`${name}-rows`));
       table.hidden = rows.length === 0;
     },
     lock(locked) { for (const button of table.querySelectorAll('button')) button.disabled = locked; },
