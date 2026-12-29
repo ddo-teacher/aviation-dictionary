@@ -4,8 +4,6 @@
 
 | 파일 | 쓰는 곳 | 라이선스 |
 |-|-|-|
-| `Pretendard-Regular.subset.woff2`, `Pretendard-Bold.subset.woff2` | 한글 | `LICENSE-Pretendard.txt` |
-| `B612-Bold.woff2` | 영문 용어 | `LICENSE-B612.txt` |
-| `B612Mono-Regular.woff2` | 약어, 분야코드 | `LICENSE-B612Mono.txt` |
+| `Pretendard-Regular.subset.woff2`, `Pretendard-Bold.subset.woff2` | 화면과 출력물의 모든 글자 | `LICENSE-Pretendard.txt` |
 
 빨리 열리도록 자주 쓰는 글자만 담은 파일입니다. 파일에 없는 글자는 기기의 기본 글꼴로 보입니다.

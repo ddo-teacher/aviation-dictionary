@@ -5,23 +5,21 @@
 
 const PREFIX = 'aviation-dictionary-';
 // 여기부터는 `npm run offline`이 적는다. 손으로 고치지 않는다.
-const RELEASE = 'd2c070d71571ec61';
+const RELEASE = '859de4b566944519';
 const FILES = {
-  'css/book.css': 'f0ed23b16258e73b',
-  'css/common.css': 'cdbcbbd909957860',
-  'css/student.css': '8fa62d8bee59dee3',
-  'fonts/B612-Bold.woff2': '3317f77b97f3e0c8',
-  'fonts/B612Mono-Regular.woff2': '69e9fcc49ef983f6',
+  'css/book.css': '114a1aeabcb694c0',
+  'css/common.css': 'cf3a7eb96009af9e',
+  'css/student.css': 'ac92750ce416e598',
   'fonts/Pretendard-Bold.subset.woff2': '78eb71c33101ee7d',
   'fonts/Pretendard-Regular.subset.woff2': '01dd73155fdfab7c',
   'icons/app-180.png': '5194e4384686fbfb',
   'icons/app-192.png': '9b47e23a4b29e7c8',
   'icons/app-512.png': '0a0c3c80761b94df',
   'icons/app.svg': 'd47b6d31aac68774',
-  'index.html': '2745fe7438523526',
+  'index.html': 'a851515217c41e9c',
   'js/api.js': '05134782ea28312b',
   'js/backup.js': 'd540727a9aa008ea',
-  'js/book-pages.js': '5bcc5cb646ebf5fa',
+  'js/book-pages.js': '3800dfc4ac2004b2',
   'js/book-plan.js': 'b1807b5dca29250c',
   'js/cards.js': 'ff033afdd498eeaf',
   'js/data.js': '09b1c54fce46c50f',
@@ -46,7 +44,7 @@ const FILES = {
   'js/update.js': '4db202e65c991f0d',
   'js/version.js': 'f81ec779fb45c7bb',
   'js/virtual-list.js': 'b3eed3dea38cd1bf',
-  'manifest.webmanifest': '3355f8b0c4731284',
+  'manifest.webmanifest': '47638b7984eedb2f',
   'vendor/qrcode.js': 'ea91d7118a539528',
 };
 // 여기까지

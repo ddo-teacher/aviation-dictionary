@@ -4,13 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>항공용어사전</title>
-  <meta name="theme-color" content="#0B5C8A">
+  <meta name="theme-color" content="#EDEDED" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#16181B" media="(prefers-color-scheme: dark)">
   <meta name="apple-mobile-web-app-title" content="항공용어사전">
   <link rel="icon" href="icons/app.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icons/app-180.png">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="preload" href="fonts/Pretendard-Regular.subset.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="fonts/B612-Bold.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/Pretendard-Bold.subset.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/common.css">
   <link rel="stylesheet" href="css/student.css">
   <link rel="stylesheet" href="css/book.css">
@@ -19,14 +20,14 @@
 <body>
   <!-- 기다리는 화면 -->
   <main id="wait" class="center-screen">
-    <h1>항공용어사전</h1>
+    <h1 class="title-box">항공용어사전</h1>
     <p id="wait-text" role="status">불러오는 중입니다.</p>
     <button id="wait-retry" class="button button-main" type="button" hidden>다시 시도</button>
   </main>
 
   <!-- 입장 화면: 학교명과 로고는 입장한 뒤에만 보인다. -->
   <main id="enter" class="center-screen" hidden>
-    <h1>항공용어사전</h1>
+    <h1 class="title-box">항공용어사전</h1>
     <form id="enter-form">
       <label for="code">입장 코드</label>
       <input id="code" type="text" inputmode="numeric" maxlength="100" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" aria-describedby="enter-message">

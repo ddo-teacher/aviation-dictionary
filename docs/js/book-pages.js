@@ -35,7 +35,7 @@ async function rest(signal) {
 
 // 글꼴을 불러오기 전에 재면 높이가 달라진다.
 async function loadFonts() {
-  await Promise.all(['400 12px Pretendard', '700 12px Pretendard', '700 12px B612', '400 12px "B612 Mono"']
+  await Promise.all(['400 12px Pretendard', '700 12px Pretendard']
     .map((font) => document.fonts.load(font, '가A1')));
   await document.fonts.ready;
 }
