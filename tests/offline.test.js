@@ -8,7 +8,7 @@ import vm from 'node:vm';
 import { deviceOf, guidesFor, isInsideApp } from '../docs/js/install.js';
 import { startUpdates } from '../docs/js/update.js';
 import { VERSION } from '../docs/js/version.js';
-import { DOCS, findFiles, makeList, writtenList } from '../tools/offline-files.js';
+import { DOCS, findFiles, makeList, makeTeacherPages, writtenList } from '../tools/offline-files.js';
 import { ALLOWED_ICONS } from './helpers/repo-check.js';
 
 const SITE = 'https://example.github.io/aviation-dictionary/';
@@ -17,6 +17,18 @@ const WORKER_CODE = readFileSync(join(DOCS, 'sw.js'), 'utf8');
 
 test('sw.js의 파일 목록이 지금 파일과 같다', () => {
   assert.equal(writtenList(), makeList(), 'docs/의 파일을 고친 뒤에는 `npm run offline`을 실행해 주세요.');
+});
+
+test('교사 화면은 부르는 파일마다 지금 내용의 지문을 붙여 예전 파일이 섞이지 않는다', () => {
+  for (const [page, text] of Object.entries(makeTeacherPages())) {
+    const written = readFileSync(join(DOCS, page), 'utf8');
+    assert.equal(written, text, 'docs/의 파일을 고친 뒤에는 `npm run offline`을 실행해 주세요.');
+    for (const [, link] of written.matchAll(/(?:href|src)="((?:css|js)\/[^"]+|preview[^"]+)"/g)) assert.match(link, /\?v=[0-9a-f]{16}$/, link);
+    const { imports } = JSON.parse(written.match(/<script type="importmap">([\s\S]*?)<\/script>/)[1]);
+    for (const path of findFiles(page).filter((file) => file.endsWith('.js'))) {
+      assert.equal(imports[`./${path}`], `./${path}?v=${hashOf(readFileSync(join(DOCS, path)))}`, path);
+    }
+  }
 });
 
 test('학생 화면과 A4 출력에 쓰는 파일이 모두 들어 있고, 교사 화면은 없다', () => {

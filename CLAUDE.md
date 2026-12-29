@@ -26,12 +26,13 @@
 | `server/Server.gs` | 서버 코드. 전역에는 `const App` 하나만 둔다 |
 | `loader/Loader.gs` | Apps Script에 붙여 넣는 코드 |
 | `tests/` | Node 내장 테스트. 설치할 패키지가 없다 |
-| `tools/offline-files.js` | 학생 화면이 부르는 파일을 따라가 `docs/sw.js`에 목록과 지문을 적는다 |
+| `tools/offline-files.js` | 학생 화면이 부르는 파일을 따라가 `docs/sw.js`에 목록과 지문을 적는다. 교사 화면(`admin.html`, `preview.html`)이 부르는 주소에도 지문을 붙인다 |
 | `MANUAL.md` | 교사용 사용 설명서 |
 
 ## 알아 둘 점
 
-- **`docs/`의 파일을 고치면 `npm run offline`을 실행하고 `docs/sw.js`도 함께 커밋한다.** 빠뜨리면 학생 기기가 새 버전을 알아차리지 못한다. `npm test`가 확인한다. 배포할 때는 `docs/js/version.js`와 `package.json`의 버전을 함께 올린다.
+- **`docs/`의 파일을 고치면 `npm run offline`을 실행하고 `docs/sw.js`, `docs/admin.html`, `docs/preview.html`도 함께 커밋한다.** 빠뜨리면 학생 기기가 새 버전을 알아차리지 못한다. `npm test`가 확인한다. 배포할 때는 `docs/js/version.js`와 `package.json`의 버전을 함께 올린다.
+- 교사 화면의 `?v=`와 `importmap`은 `npm run offline`이 적는다. 손으로 고치지 않는다. 브라우저가 10분 동안 예전 파일을 다시 써서 새 화면과 섞이는 일을 막는다.
 - `docs/config.js`는 GitHub에서 손으로 고칠 수 있게 목록에 넣지 않았다. 바꾼 주소는 학생이 앱을 두 번째 열 때부터 쓰인다.
 - 서비스 워커에는 공개된 화면 파일만 저장한다. 서버 응답, 학교명, 로고, 용어는 IndexedDB(`store.js`)에만 둔다. 교사 화면에는 저장된 파일을 주지 않는다.
 - 새 버전이 나와도 화면을 스스로 새로고침하지 않는다. 학생이 버튼을 눌렀을 때만 바꾼다.

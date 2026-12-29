@@ -13,7 +13,7 @@
   [data-mode='phone'] .school h1 { font-size: 17px; }
   [data-mode='phone'] #school-logo { height: 36px; max-width: 56px; }
   [data-mode='phone'] #who { display: none; }
-  [data-mode='phone'] #mode { width: 92px; padding: 4px 6px; }
+  [data-mode='phone'] #mode { width: 92px; padding: 4px 6px; font-size: 16px; }
   [data-mode='phone'] #logout { padding: 4px 8px; }
   [data-mode='phone'] .notice { margin: 8px 10px 0; padding: 8px 12px; }
 
