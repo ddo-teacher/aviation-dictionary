@@ -2,6 +2,7 @@
 // 보여 줄 항목, 순서, 이름은 모두 서버의 항목 설정(fields)을 따른다.
 import { categoryOf } from './data.js';
 import { icon, make } from './dom.js';
+import { labelSize } from './label-size.js';
 import { speak } from './speech.js';
 
 const MAIN = ['en', 'ko', 'abbr', 'category', 'categoryCode'];
@@ -15,19 +16,25 @@ export function createTermView(dictionary, actions) {
   const inDetail = dictionary.fields.filter((f) => f.detail && !inList.includes(f)
     && !(f.id === 'categoryCode' && shows('category')));
 
+  // 용어에만 적혀 있고 분야 목록에는 없는 분야도 함께 센다.
+  const label = labelSize([...new Set(dictionary.terms.map((term) => term.categoryCode))]
+    .map((code) => categoryOf(dictionary, dictionary.terms.find((term) => term.categoryCode === code))));
+
+  function labelBox(term) {
+    const { code, name } = categoryOf(dictionary, term);
+    return make('span', { class: 'term-label' },
+      make('span', { class: 'term-code', text: code }), make('span', { class: 'term-category', text: name }));
+  }
+
   // 모든 줄의 높이가 같도록, 값이 비어도 칸은 만든다.
   function summary(term) {
-    const category = categoryOf(dictionary, term);
-    const side = make('span', { class: 'term-side' });
-    if (shows('abbr') && term.abbr) side.append(make('b', { class: 'term-abbr', text: term.abbr }));
-    if (shows('category')) {
-      side.append(make('span', { class: 'term-code', text: category.code }), make('span', { class: 'term-category', text: category.name }));
-    }
+    const second = make('span', { class: 'term-second' }, make('span', { class: 'term-ko', text: shows('ko') ? term.ko : '' }));
+    if (shows('abbr') && term.abbr) second.append(make('b', { class: 'term-abbr', text: term.abbr }));
     const box = make('span', { class: 'term-summary' });
     if (shows('en')) {
       box.append(make('span', { class: 'term-en', lang: 'en', text: term.en }));
     }
-    box.append(make('span', { class: 'term-second' }, make('span', { class: 'term-ko', text: shows('ko') ? term.ko : '' }), side));
+    box.append(second);
     if (extraInList.length) {
       box.append(make('span', { class: 'term-extra', text: extraInList.map((f) => term[f.id]).filter(Boolean).join(' · ') }));
     }
@@ -88,13 +95,15 @@ export function createTermView(dictionary, actions) {
   function row(tag, term, onToggle) {
     const mark = make('span', { class: 'star-mark', 'data-mark': term.id }, icon('star'));
     mark.hidden = !actions.isStarred(term.id);
-    const head = make('button', { class: 'term-head', type: 'button', 'aria-expanded': 'false' }, summary(term), mark, icon('open'));
+    const head = make('button', { class: 'term-head', type: 'button', 'aria-expanded': 'false' }, ...(shows('category') ? [labelBox(term)] : []), summary(term), mark, icon('open'));
     const element = make(tag, { class: 'term', 'data-id': term.id }, head);
     head.addEventListener('click', () => {
       onToggle();
       if (element.classList.contains('is-open')) actions.opened(term); // 최근 본 용어
     });
-    element.style.setProperty('--category', categoryOf(dictionary, term).color); // 왼쪽 색 띠
+    element.style.setProperty('--category', categoryOf(dictionary, term).color); // 분야코드의 글자 색
+    element.style.setProperty('--label-room', `${label.width}rem`);
+    element.style.setProperty('--label-height', `${label.height}rem`);
     return element;
   }
 

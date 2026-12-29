@@ -1,5 +1,5 @@
 // 화면 밝기와 글자 크기. 이 기기에만 저장한다.
-const CHOICES = { theme: ['auto', 'light', 'dark'], size: ['normal', 'large'] };
+const CHOICES = { theme: ['auto', 'light', 'dark'], size: ['normal', 'medium', 'large'] };
 
 function read(name) {
   try {
