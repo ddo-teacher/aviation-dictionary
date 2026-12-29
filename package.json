@@ -1,10 +1,11 @@
 {
   "name": "aviation-dictionary",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "항공용어사전 웹앱",
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node --test"
+    "test": "node --test",
+    "offline": "node tools/offline-files.js"
   }
 }

@@ -33,6 +33,7 @@ body { overflow: hidden; }
 .button:disabled { opacity: 0.6; }
 .button-main { border-color: var(--primary); background: var(--primary); color: #FFFFFF; font-weight: 700; }
 .icon-button { border: 0; background: none; }
+.school :focus-visible { outline-color: #FFFFFF; }
 
 /* ── 기다리는 화면과 입장 화면 ── */
 .center-screen {
@@ -61,7 +62,7 @@ body { overflow: hidden; }
 #enter-message { min-height: 3.2em; }
 
 /* ── 사전 화면의 틀 ── */
-#app { display: flex; flex-direction: column; height: 100vh; height: 100dvh; }
+#app { display: flex; flex-direction: column; height: 100vh; height: 100dvh; padding-inline: env(safe-area-inset-left) env(safe-area-inset-right); }
 #app main { position: relative; flex: 1; min-height: 0; }
 #find { position: relative; height: 100%; max-width: 720px; margin: 0 auto; }
 #find-scroller { height: 100%; overflow-y: auto; overflow-anchor: none; overscroll-behavior: contain; }
@@ -134,6 +135,9 @@ body { overflow: hidden; }
 .notice { display: flex; align-items: center; gap: 8px; padding: 8px 14px; border-left: 4px solid var(--accent); background: var(--card); font-size: 0.875rem; }
 .notice span { flex: 1; }
 .notice .button { flex: none; font-size: 0.875rem; }
+/* 푸는 중에는 새 버전 안내를 숨긴다. 누르면 풀던 것이 사라지기 때문이다. */
+#app:has(#quiz-play:not([hidden]), #cards-play:not([hidden])) #update { display: none; }
+#notice:not([hidden]) + #update { display: none; } /* 작은 화면에서 안내 두 개가 목록을 가리지 않게 한다. */
 #today { padding-top: 12px; }
 #today h2 { padding: 0 14px 4px; font-size: 0.9375rem; }
 #count { padding: 12px 14px 6px; color: var(--text-sub); font-size: 0.875rem; }
@@ -160,10 +164,11 @@ body { overflow: hidden; }
 .term-en { display: block; min-height: 1.4em; font: 700 1.1875rem/1.4 var(--font-en); }
 .term-second { display: flex; align-items: baseline; gap: 10px; min-height: 1.625rem; line-height: 1.625rem; }
 .term-ko { flex: 1 1 auto; min-width: 0; font-size: 1.0625rem; }
-.term-side { flex: 0 4 auto; min-width: 0; display: flex; justify-content: flex-end; gap: 8px; color: var(--text-sub); font-size: 0.8125rem; }
+.term-side { flex: 0 4 auto; min-width: 5rem; display: flex; justify-content: flex-end; gap: 8px; color: var(--text-sub); font-size: 0.8125rem; }
 .term-abbr { color: var(--text); font: 400 0.875rem/1.625rem var(--font-code); }
-.term-code { font-family: var(--font-code); }
-.term-abbr, .term-code { flex: none; max-width: 100%; }
+.term-code { font-family: var(--font-code); white-space: nowrap; }
+.term-code { flex: none; max-width: 100%; }
+.term-abbr { flex: 0 1 auto; min-width: 0; }
 .term-extra { display: block; min-height: 1.5em; color: var(--text-sub); font-size: 0.8125rem; line-height: 1.5; }
 .term-en, .term-ko, .term-category, .term-abbr, .term-extra { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .term-head > .icon-open { width: 1.125rem; height: 1.125rem; color: var(--text-sub); }
@@ -274,7 +279,7 @@ body:not(.can-speak) .only-speak { display: none; }
 #quiz-type span { justify-content: space-between; padding: 4px 12px; text-align: left; }
 #quiz-type small { font-size: 0.8125rem; font-weight: 400; }
 /* 작은 화면에서도 시작하기 버튼이 늘 보이게 한다. */
-#quiz-setup .screen-end { position: sticky; bottom: -14px; z-index: 1; margin-bottom: -14px; padding: 8px 0 14px; border-top: 1px solid var(--line); background: var(--bg); }
+#cards-setup .screen-end, #quiz-setup .screen-end { position: sticky; bottom: -14px; z-index: 1; margin-bottom: -14px; padding: 8px 0 14px; border-top: 1px solid var(--line); background: var(--bg); }
 #quiz-play { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 #quiz-scroller { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 12px 14px; }
 #quiz-place { color: var(--text-sub); font-size: 0.875rem; outline: none; }
@@ -367,6 +372,13 @@ dialog input[type='radio'] { width: 1.25rem; height: 1.25rem; accent-color: var(
 dialog .button { width: 100%; margin-top: 8px; }
 .button-danger { border-color: var(--wrong); color: var(--wrong); }
 .button-note { color: var(--text-sub); font-size: 0.8125rem; }
+#settings .button-note, #install .button-note { margin-top: 12px; }
+#install h2 { outline: none; }
+#install h3 { margin: 16px 0 4px; font-size: 1rem; }
+#install ol, #install ul { margin: 0; padding-left: 20px; }
+#install li + li { margin-top: 4px; }
+#install ul { margin-top: 8px; color: var(--text-sub); font-size: 0.875rem; }
+.install-note { margin-top: 12px; padding-left: 10px; border-left: 4px solid var(--accent); }
 #records-message { min-height: 1.6em; margin-top: 8px; }
 #report-term { margin-bottom: 12px; color: var(--text-sub); }
 #report-form label { font-weight: 700; }

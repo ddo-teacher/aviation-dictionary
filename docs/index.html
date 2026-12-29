@@ -4,7 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>항공용어사전</title>
-  <link rel="icon" href="data:,">
+  <meta name="theme-color" content="#0B5C8A">
+  <meta name="apple-mobile-web-app-title" content="항공용어사전">
+  <link rel="icon" href="icons/app.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/app-180.png">
+  <link rel="manifest" href="manifest.webmanifest">
   <link rel="preload" href="fonts/Pretendard-Regular.subset.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/B612-Bold.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/common.css">
@@ -208,6 +212,10 @@
       <span id="notice-text"></span>
       <button id="notice-retry" class="button" type="button">다시 확인</button>
     </div>
+    <div id="update" class="notice" role="status" hidden>
+      <span>새 버전이 나왔습니다. 학습 기록은 그대로 남습니다.</span>
+      <button id="update-now" class="button" type="button">새 버전으로 바꾸기</button>
+    </div>
     <nav class="tabs" aria-label="화면 고르기">
       <button type="button" value="find" data-icon="search" aria-current="page">찾기</button>
       <button type="button" value="cards" data-icon="cards">암기</button>
@@ -229,7 +237,18 @@
       <label><input type="radio" name="size" value="normal"> 보통</label>
       <label><input type="radio" name="size" value="large"> 크게</label>
     </fieldset>
+    <button id="open-install" class="button" type="button">홈 화면에 추가하는 방법</button>
     <button class="button button-main" type="button" data-close>닫기</button>
+    <p class="button-note">버전 <span id="version"></span></p>
+  </dialog>
+
+  <dialog id="install" aria-labelledby="install-title">
+    <h2 id="install-title" tabindex="-1" autofocus>홈 화면에 추가하기</h2>
+    <p>앱처럼 바로 열 수 있고, 한 번 연 뒤에는 인터넷이 없어도 찾기, 암기, 퀴즈를 할 수 있습니다.</p>
+    <button id="install-now" class="button button-main" type="button" hidden>지금 추가하기</button>
+    <div id="install-guide"></div>
+    <p class="button-note">이 안내는 찾기 화면의 화면 설정에서 다시 볼 수 있습니다.</p>
+    <button class="button" type="button" data-close>닫기</button>
   </dialog>
 
   <dialog id="report" aria-labelledby="report-title">

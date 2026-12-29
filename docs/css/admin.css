@@ -60,6 +60,7 @@ textarea { display: block; line-height: 1.6; resize: vertical; }
 button.row { height: 36px; border: 0; border-bottom: 1px solid var(--line); background: none; cursor: pointer; }
 button.row:hover { background: var(--bg); }
 button.row[aria-current] { background: var(--primary); color: #FFFFFF; }
+button.row[aria-current]:focus-visible, .groups [aria-pressed='true']:focus-visible { outline-color: #FFFFFF; }
 button.row .cell-en { font-family: var(--font-en); font-weight: 700; }
 .cell-abbr, .cell-category b { font-family: var(--font-code); font-weight: 400; }
 .cell-updated { font-size: 13px; }

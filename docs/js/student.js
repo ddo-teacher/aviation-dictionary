@@ -5,6 +5,7 @@ import { createCardsScreen } from './cards.js';
 import { createTermFinder, makeDictionary, sampleDictionary } from './data.js';
 import { icon } from './dom.js';
 import { createFindScreen } from './find.js';
+import { startInstallGuide } from './install.js';
 import { createMineScreen } from './mine.js';
 import { createQuizScreen } from './quiz.js';
 import { openRecords } from './records.js';
@@ -13,6 +14,8 @@ import { startSettings } from './settings.js';
 import { startSpeech } from './speech.js';
 import { openStore } from './store.js';
 import { createTermView } from './term-view.js';
+import { startUpdates } from './update.js';
+import { VERSION } from './version.js';
 
 const $ = (id) => document.getElementById(id);
 const CHECK_AGAIN = 10 * 60 * 1000; // 앱으로 돌아왔을 때 10분이 지났으면 새 자료가 있는지 확인한다.
@@ -20,6 +23,8 @@ const CHECK_AGAIN = 10 * 60 * 1000; // 앱으로 돌아왔을 때 10분이 지�
 for (const place of document.querySelectorAll('[data-icon]')) place.prepend(icon(place.dataset.icon));
 startSettings($('settings'));
 startSpeech();
+$('version').textContent = VERSION;
+const installGuide = startInstallGuide();
 
 // ── 화면 바꾸기 ───────────────────────────────────────────
 
@@ -78,6 +83,7 @@ function showDictionary(dictionary) {
   cards.show(dictionary);
   quiz.show(dictionary);
   mine.show(dictionary, view);
+  installGuide.showOnce();
 }
 
 function drawStars() {
@@ -126,6 +132,13 @@ async function refresh(button) {
 $('notice-retry').addEventListener('click', () => refresh($('notice-retry')));
 $('wait-retry').addEventListener('click', () => refresh($('wait-retry')));
 
+// 퀴즈나 카드를 보는 중에는 student.css가 이 안내를 숨긴다.
+const updates = startUpdates({ onReady() { $('update').hidden = false; } });
+$('update-now').addEventListener('click', () => {
+  $('update-now').disabled = true;
+  updates.useNow();
+});
+
 document.addEventListener('visibilitychange', async () => {
   if (document.visibilityState !== 'visible') return;
   find.newDay();
@@ -133,7 +146,11 @@ document.addEventListener('visibilitychange', async () => {
   drawStars();
   cards.newDay();
   mine.drawSummary();
-  if (session && Date.now() - checkedAt > CHECK_AGAIN) session.refresh();
+  if (Date.now() - checkedAt > CHECK_AGAIN) {
+    if (!session) checkedAt = Date.now();
+    session?.refresh();
+    updates.check();
+  }
 });
 window.addEventListener('online', () => { if (failed) session?.refresh(); });
 

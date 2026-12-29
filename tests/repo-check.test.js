@@ -38,6 +38,45 @@ test('허용 목록 밖에 이미지, xlsx, csv 파일이 없다', () => {
   assert.deepEqual(findBlockedFiles(files), [], '허용하지 않은 파일이 있습니다.');
 });
 
+// 지운 파일도 과거 커밋에 남아 있으면 GitHub에서 볼 수 있으므로 함께 검사한다.
+test('과거 커밋의 글, 파일, 커밋 메시지에도 학교 이름과 허용하지 않은 파일이 없다', (t) => {
+  const git = (args, input) => execFileSync('git', args, { cwd: root, input, maxBuffer: 1024 ** 3 });
+  if (git(['rev-parse', '--is-shallow-repository']).toString().trim() === 'true') {
+    t.diagnostic('과거 커밋을 일부만 받은 저장소라, 받은 커밋만 검사합니다.');
+  }
+  const objects = new Map(); // 번호 → 그 내용이 쓰인 파일 이름들
+  for (const commit of git(['rev-list', '--all', 'HEAD']).toString().split('\n').filter(Boolean)) {
+    objects.set(commit, new Set());
+    for (const entry of git(['ls-tree', '-r', '-z', commit]).toString().split('\0').filter(Boolean)) {
+      const [info, path] = entry.split('\t');
+      const id = info.split(' ')[2];
+      if (!objects.has(id)) objects.set(id, new Set());
+      objects.get(id).add(path);
+    }
+  }
+  assert.ok(objects.size > 0, '검사할 커밋을 찾지 못했습니다.');
+
+  const problems = [];
+  const paths = new Set([...objects.values()].flatMap((set) => [...set]));
+  for (const path of findBlockedFiles([...paths])) problems.push(`허용하지 않은 파일: ${path}`);
+  for (const path of paths) for (const { masked } of findSchoolNames(path)) problems.push(`파일 이름에 ${masked}`);
+
+  // git이 '번호 종류 크기' 한 줄과 내용을 차례로 돌려준다.
+  const all = git(['cat-file', '--batch'], [...objects.keys()].join('\n') + '\n');
+  let at = 0;
+  for (const [id, names] of objects) {
+    const end = all.indexOf(10, at);
+    const [, kind, size] = all.subarray(at, end).toString().split(' ');
+    const content = all.subarray(end + 1, end + 1 + Number(size));
+    at = end + 1 + Number(size) + 1;
+    if (content.includes(0)) continue;
+    const label = kind === 'commit' ? `커밋 ${id.slice(0, 7)}` : `${[...names][0]} (${id.slice(0, 7)})`;
+    for (const { line, masked } of findSchoolNames(content.toString('utf8'))) problems.push(`${label}:${line}: ${masked}`);
+  }
+  assert.deepEqual(problems, [], '과거 커밋에 남아 있습니다. 지우는 방법이 까다로우니 먼저 상의해 주세요.');
+  t.diagnostic(`커밋과 파일 ${objects.size}개를 검사했습니다.`);
+});
+
 test('구체적인 학교 이름 형태를 찾아낸다', () => {
   // 이 파일이 검사에 걸리지 않도록, 지어낸 이름을 조각으로 나누어 적는다.
   const names = [

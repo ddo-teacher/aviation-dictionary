@@ -1,7 +1,9 @@
 // 저장소에 올리면 안 되는 것을 찾는 도구.
 
 // 저장소에 둘 수 있는 이미지. 직접 그린 아이콘만 'docs/icons/파일이름'으로 적는다.
-export const ALLOWED_ICONS = [];
+export const ALLOWED_ICONS = [
+  'docs/icons/app.svg', 'docs/icons/app-180.png', 'docs/icons/app-192.png', 'docs/icons/app-512.png',
+];
 
 const BLOCKED_FILE = /\.(png|jpe?g|gif|webp|avif|svg|bmp|ico|tiff?|heic|xlsx?|xlsm|csv)$/i;
 
