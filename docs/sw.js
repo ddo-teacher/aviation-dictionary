@@ -5,10 +5,10 @@
 
 const PREFIX = 'aviation-dictionary-';
 // 여기부터는 `npm run offline`이 적는다. 손으로 고치지 않는다.
-const RELEASE = '04e6922c7ab98dfb';
+const RELEASE = '8cef6d1be6e8ae05';
 const FILES = {
   'css/book.css': '114a1aeabcb694c0',
-  'css/common.css': 'cf3a7eb96009af9e',
+  'css/common.css': '6a8077e2a1ee6c5e',
   'css/student.css': 'a663ee9d08384d94',
   'fonts/Pretendard-Bold.subset.woff2': '78eb71c33101ee7d',
   'fonts/Pretendard-Regular.subset.woff2': '01dd73155fdfab7c',
@@ -23,7 +23,7 @@ const FILES = {
   'js/book-plan.js': 'b1807b5dca29250c',
   'js/cards.js': 'ff033afdd498eeaf',
   'js/data.js': '09b1c54fce46c50f',
-  'js/dom.js': '3c54b4a93888fa65',
+  'js/dom.js': 'fe030a82f5b417ac',
   'js/find.js': '554a6b69a34c88f0',
   'js/install.js': '44659ca8fc98a776',
   'js/label-size.js': '661bbc52fe0a7129',
@@ -43,7 +43,7 @@ const FILES = {
   'js/student.js': '715b053eb991f97d',
   'js/term-view.js': 'cae5ff8e69b5fe2d',
   'js/update.js': '4db202e65c991f0d',
-  'js/version.js': 'e100132bdc1a109c',
+  'js/version.js': '1675a491cb57ef89',
   'js/virtual-list.js': 'b3eed3dea38cd1bf',
   'manifest.webmanifest': '47638b7984eedb2f',
   'vendor/qrcode.js': 'ea91d7118a539528',

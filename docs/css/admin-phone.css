@@ -1,0 +1,118 @@
+/* 교사 화면의 휴대폰 모양. mode.js가 <html data-mode="phone">을 붙였을 때만 쓰인다.
+   책을 인쇄할 때는 PC와 똑같아야 하므로 화면(screen)에만 적용한다. */
+@media screen {
+  [data-mode='phone'] body { font-size: 15px; }
+  /* 아이폰은 글자가 16px보다 작은 입력 칸을 누르면 화면을 확대한다. */
+  [data-mode='phone'] :is(input, select, textarea) { font-size: 16px; }
+  [data-mode='phone'] .login { padding: 20px 16px; }
+
+  /* ── 틀: 메뉴는 아래쪽 ── */
+  [data-mode='phone'] #app { --tabs: 64px; min-width: 0; max-width: 600px; height: 100dvh; margin: 0 auto; padding-bottom: var(--tabs); }
+  [data-mode='phone'] .top { gap: 6px; min-height: 56px; margin: 8px 10px 0; padding: 0 4px 0 12px; }
+  [data-mode='phone'] .school { flex: 1; }
+  [data-mode='phone'] .school h1 { font-size: 17px; }
+  [data-mode='phone'] #school-logo { height: 36px; max-width: 56px; }
+  [data-mode='phone'] #who { display: none; }
+  [data-mode='phone'] #mode { width: 92px; padding: 4px 6px; }
+  [data-mode='phone'] #logout { padding: 4px 8px; }
+  [data-mode='phone'] .notice { margin: 8px 10px 0; padding: 8px 12px; }
+
+  [data-mode='phone'] .tabs { position: fixed; z-index: 5; right: 0; bottom: 0; left: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; max-width: 600px; margin: 0 auto; padding: 4px; border-top: 2px solid var(--line); background: var(--card); }
+  [data-mode='phone'] .tabs button { display: flex; flex-direction: column; align-items: center; justify-content: center; order: 1; min-width: 0; min-height: 54px; padding: 4px 0; color: var(--text-sub); font-size: 12px; line-height: 1.4; }
+  [data-mode='phone'] .tabs .icon { display: block; }
+  [data-mode='phone'] .tabs #more { display: flex; }
+  [data-mode='phone'] .tabs [aria-current] { background: var(--sky); color: var(--text); }
+  [data-mode='phone'] .tabs [data-more] { display: none; order: 0; }
+  [data-mode='phone'] .tabs.is-open { border-radius: 16px 16px 0 0; box-shadow: 0 -4px 20px rgb(0 0 0 / 25%); }
+  [data-mode='phone'] .tabs.is-open [data-more]:not([hidden]) { display: flex; }
+  [data-mode='phone'] .tabs:not(.is-open):has([data-more][aria-current]) #more { border-color: var(--sky-line); background: var(--sky); color: var(--text); font-weight: 700; }
+
+  /* ── 용어 관리: 목록이나 수정 칸 하나만 ── */
+  [data-mode='phone'] #terms { display: block; padding: 10px 10px 0; }
+  [data-mode='phone'] #list-side { height: 100%; }
+  [data-mode='phone'] #tools { flex-wrap: wrap; gap: 6px; }
+  [data-mode='phone'] #tools input { flex: 1 0 100%; }
+  [data-mode='phone'] #tools select { flex: 1 1 0; padding: 8px; }
+  [data-mode='phone'] #list-scroller { border-bottom: 0; border-radius: 16px 16px 0 0; }
+  [data-mode='phone'] #list-head { display: none; }
+  [data-mode='phone'] button.row { grid-template-columns: minmax(0, 1fr) auto; align-content: center; gap: 0 10px; height: 60px; }
+  [data-mode='phone'] .row .cell-en { font-size: 16px; }
+  [data-mode='phone'] .row .cell-category { grid-area: 1 / 2; text-align: right; }
+  [data-mode='phone'] .row .cell-category b { font-weight: 700; }
+  [data-mode='phone'] .row .cell-abbr { grid-area: 2 / 2; color: var(--link); text-align: right; }
+  [data-mode='phone'] .row .category-name, [data-mode='phone'] .row .cell-updated { display: none; }
+
+  /* 고칠 때는 메뉴를 숨기고 화면 전체를 쓴다. 미리보기는 수정 칸 아래에 있다. */
+  [data-mode='phone'] #app:has(#terms.is-editing:not([hidden])) { --tabs: 0px; }
+  [data-mode='phone'] #app:has(#terms.is-editing:not([hidden])) .top { display: none; }
+  [data-mode='phone'] #terms.is-editing { padding: 0; overflow-y: auto; }
+  [data-mode='phone'] .is-editing #list-side { display: none; }
+  [data-mode='phone'] #editor { overflow: visible; border: 0; border-radius: 0; }
+  [data-mode='phone'] #editor header { position: sticky; top: 0; z-index: 2; }
+  [data-mode='phone'] #editor-fields { overflow: visible; }
+  [data-mode='phone'] #editor footer { position: sticky; bottom: 0; z-index: 2; gap: 6px; padding: 6px 10px 8px; background: var(--card); }
+  [data-mode='phone'] #editor-message:empty { display: none; }
+  [data-mode='phone'] #editor footer .button { padding: 8px 12px; }
+  [data-mode='phone'] #phone { padding: 16px 10px; }
+  [data-mode='phone'] #phone-screen { flex: none; width: 100%; height: 440px; }
+
+  /* ── 표를 카드로. 칸 이름은 dom.js의 nameCells가 data-label에 적는다. ── */
+  [data-mode='phone'] .page { padding: 10px; }
+  [data-mode='phone'] .step { padding: 12px; }
+  [data-mode='phone'] table:has(td[data-label]), [data-mode='phone'] tbody:has(td[data-label]) { display: block; width: 100%; border: 0; background: none; }
+  [data-mode='phone'] table:has(td[data-label]) thead { display: none; }
+  [data-mode='phone'] tr:has(> td[data-label]) { display: grid; gap: 6px; margin-bottom: 10px; padding: 12px; border: 2px solid var(--line); border-radius: 14px; background: var(--card); }
+  [data-mode='phone'] .page tr > [data-label] { display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 0 8px; width: auto; padding: 0; border: 0; text-align: left; white-space: normal; }
+  [data-mode='phone'] tr > [data-label]:empty { display: none; }
+  [data-mode='phone'] tr > [data-label]::before { content: attr(data-label); grid-row: 1 / span 9; color: var(--text-sub); font-size: 13px; font-weight: 400; }
+  [data-mode='phone'] tr > [data-label] > * { grid-column: 2; min-width: 0; }
+  [data-mode='phone'] tr > [data-label] > .button { justify-self: start; }
+  [data-mode='phone'] tr:not(:has(> .moves)) > [data-label] > .button + .button { margin-top: 6px; }
+  [data-mode='phone'] tr > [data-label] > .check-cell { justify-self: start; }
+  [data-mode='phone'] tr > .moves::before { align-self: center; }
+  [data-mode='phone'] tr > .moves { grid-template-columns: 76px auto auto 1fr !important; }
+  [data-mode='phone'] tr > .moves > .button { grid-column: auto; }
+  [data-mode='phone'] .changes { min-width: 0; }
+  [data-mode='phone'] .changes dl { display: block; }
+  [data-mode='phone'] #import-rows .changes { width: auto; }
+
+  /* 항목의 사용·목록·상세·책·검색은 한 줄에 나란히 놓는다. */
+  [data-mode='phone'] #fields-rows tr { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  [data-mode='phone'] #fields-rows td:nth-child(-n + 3) { grid-column: 1 / -1; }
+  [data-mode='phone'] #fields-rows td:nth-child(n + 4) { display: flex; flex-direction: column; align-items: center; gap: 0; }
+
+  /* ── 가져오기, 학교 정보, 묻는 창 ── */
+  [data-mode='phone'] #import .step-row { flex-direction: column; }
+  [data-mode='phone'] #import-paste { flex: none; min-height: 96px; }
+  [data-mode='phone'] .file-button { justify-content: center; }
+  [data-mode='phone'] .groups { flex-wrap: wrap; }
+  [data-mode='phone'] .button { white-space: normal; }
+  [data-mode='phone'] .save-bar .button-main { flex: 1; min-width: 0; }
+  [data-mode='phone'] .save-bar .message { flex: 1 0 100%; }
+  [data-mode='phone'] .save-bar .message:empty { display: none; }
+  [data-mode='phone'] #logo-box { width: 100%; }
+  [data-mode='phone'] #logo-preview { max-width: 100%; }
+  [data-mode='phone'] dialog { width: calc(100vw - 20px); max-width: 560px; max-height: calc(100dvh - 20px); padding: 12px; }
+  [data-mode='phone'] #ask-buttons { flex-wrap: wrap; }
+  [data-mode='phone'] #ask-buttons .button { flex: 1 1 auto; }
+  [data-mode='phone'] .compare th:first-child { width: 64px; }
+  [data-mode='phone'] .compare th, [data-mode='phone'] .compare td { padding: 6px; }
+
+  /* ── 책 출력: 고르는 칸 아래에 미리보기 ── */
+  [data-mode='phone'] #book { display: block; padding: 10px; overflow-y: auto; }
+  [data-mode='phone'] #book-form { overflow: visible; padding: 12px 12px 0; border-bottom: 2px solid var(--line); border-radius: 16px; }
+  [data-mode='phone'] #book-form footer { z-index: 1; }
+  [data-mode='phone'] #book-state { padding: 12px 4px 8px; }
+  [data-mode='phone'] #book-view { padding: 0; overflow-x: auto; }
+  [data-mode='phone'] #book-view > .book { zoom: 0.42; }
+  [data-mode='phone'] #book-view > .is-A5 { zoom: 0.52; }
+  [data-mode='phone'] #book-view > .is-A4 { zoom: 0.37; }
+
+  /* ── 사용 설명서 ── */
+  [data-mode='phone'] .guide { display: block; }
+  [data-mode='phone'] .guide nav { position: static; grid-template-columns: 1fr 1fr; margin-bottom: 12px; }
+  [data-mode='phone'] .guide nav h2 { grid-column: 1 / -1; padding: 0 2px 4px; }
+  [data-mode='phone'] .guide nav a { display: flex; align-items: center; min-height: 48px; padding: 4px 10px; border: 2px solid var(--line); background: var(--card); line-height: 1.35; }
+  [data-mode='phone'] .guide .step { padding: 12px; }
+  [data-mode='phone'] .guide th, [data-mode='phone'] .guide td { padding: 8px; }
+}

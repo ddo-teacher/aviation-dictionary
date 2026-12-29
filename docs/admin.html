@@ -7,6 +7,7 @@
   <link rel="icon" href="icons/app.svg" type="image/svg+xml">
   <link rel="stylesheet" href="css/common.css">
   <link rel="stylesheet" href="css/admin.css">
+  <link rel="stylesheet" href="css/admin-phone.css">
   <link rel="stylesheet" href="css/book.css">
   <script type="module" src="js/admin.js"></script>
 </head>
@@ -36,17 +37,23 @@
         <p id="school-name"></p>
       </div>
       <nav class="tabs" aria-label="화면 고르기">
-        <button type="button" value="terms" aria-current="page">용어 관리</button>
-        <button type="button" value="import">가져오기</button>
-        <button type="button" value="fields">항목·분야</button>
-        <button type="button" value="school">학교 정보</button>
-        <button type="button" value="book">책 출력</button>
-        <button type="button" value="reports">오류 신고</button>
-        <button type="button" value="trash">휴지통</button>
-        <button type="button" value="history">변경 기록</button>
-        <button type="button" value="guide">사용 설명서</button>
+        <button type="button" value="terms" data-icon="search" aria-current="page">용어 관리</button>
+        <button type="button" value="import" data-icon="import" data-more>가져오기</button>
+        <button type="button" value="fields" data-icon="settings" data-more>항목·분야</button>
+        <button type="button" value="school" data-icon="school">학교 정보</button>
+        <button type="button" value="book" data-icon="print" data-more>책 출력</button>
+        <button type="button" value="reports" data-icon="flag">오류 신고</button>
+        <button type="button" value="trash" data-icon="trash" data-more>휴지통</button>
+        <button type="button" value="history" data-icon="history">변경 기록</button>
+        <button type="button" value="guide" data-icon="guide" data-more>사용 설명서</button>
+        <button type="button" id="more" data-icon="more" aria-expanded="false">더보기</button>
       </nav>
       <p id="who"></p>
+      <select id="mode" aria-label="화면 모드">
+        <option value="auto">자동</option>
+        <option value="pc">PC</option>
+        <option value="phone">휴대폰</option>
+      </select>
       <button id="logout" class="button" type="button">로그아웃</button>
     </header>
     <p id="notice" class="notice" role="status" hidden></p>
@@ -69,7 +76,7 @@
 
         <form id="editor" aria-labelledby="editor-title" hidden>
           <header>
-            <h2 id="editor-title"></h2>
+            <h2 id="editor-title" tabindex="-1"></h2>
             <button id="editor-close" class="button" type="button">닫기</button>
           </header>
           <p id="editor-info" class="note"></p>
@@ -96,7 +103,7 @@
         <div id="import-setup">
           <section class="step" aria-labelledby="import-1">
             <h3 id="import-1">1. 표 넣기</h3>
-            <p>엑셀에서 제목 줄까지 포함해 복사한 뒤 아래 칸을 누르고 Ctrl+V로 붙여 넣으세요. CSV 파일을 골라도 됩니다.</p>
+            <p>엑셀에서 제목 줄까지 포함해 복사한 뒤 아래 칸을 누르고 Ctrl+V로 붙여 넣으세요. 휴대폰에서는 칸을 길게 눌러 붙여 넣습니다. CSV 파일을 골라도 됩니다.</p>
             <div class="step-row">
               <textarea id="import-paste" rows="2" aria-label="엑셀 표 붙여 넣기" placeholder="여기를 누르고 Ctrl+V" spellcheck="false"></textarea>
               <label class="button file-button">CSV 파일 고르기<input id="import-file" type="file" accept=".csv,.tsv,.txt,text/csv,text/plain"></label>
@@ -339,50 +346,58 @@
           <nav aria-label="설명서 차례">
             <h2 id="guide-title">사용 설명서</h2>
             <a href="#guide-start">1. 처음 시작하기</a>
-            <a href="#guide-terms">2. 용어 찾고 고치기</a>
-            <a href="#guide-import">3. 엑셀에서 한꺼번에 넣기</a>
-            <a href="#guide-fields">4. 항목과 분야 정하기</a>
-            <a href="#guide-school">5. 학교 정보와 입장 코드</a>
-            <a href="#guide-book">6. 책과 시험지 만들기</a>
-            <a href="#guide-restore">7. 실수를 되돌리기</a>
-            <a href="#guide-students">8. 학생에게 알려 줄 것</a>
-            <a href="#guide-help">9. 잘 안 될 때</a>
+            <a href="#guide-phone">2. 휴대폰에서 쓰기</a>
+            <a href="#guide-terms">3. 용어 찾고 고치기</a>
+            <a href="#guide-import">4. 엑셀에서 한꺼번에 넣기</a>
+            <a href="#guide-fields">5. 항목과 분야 정하기</a>
+            <a href="#guide-school">6. 학교 정보와 입장 코드</a>
+            <a href="#guide-book">7. 책과 시험지 만들기</a>
+            <a href="#guide-restore">8. 실수를 되돌리기</a>
+            <a href="#guide-students">9. 학생에게 알려 줄 것</a>
+            <a href="#guide-help">10. 잘 안 될 때</a>
           </nav>
           <div>
             <section class="step guide-body" id="guide-start" aria-labelledby="guide-start-title">
               <h3 id="guide-start-title">1. 처음 시작하기</h3>
-              <p>이 사전은 세 곳으로 나뉘어 있습니다. 선생님은 <b>교사 화면</b>만 알면 대부분의 일을 할 수 있습니다.</p><table><thead><tr><th>장소</th><th>하는 일</th><th>누가 쓰나요</th></tr></thead><tbody><tr><th>교사 화면 (지금 이 화면)</th><td>용어를 고치고, 책을 만들고, 학교 정보를 정합니다</td><td>비밀번호를 아는 교사</td></tr><tr><th>학생 화면</th><td>용어를 찾고, 외우고, 퀴즈를 풉니다</td><td>입장 코드를 아는 학생</td></tr><tr><th>구글 시트</th><td>용어의 원본과 기록이 저장됩니다</td><td>시트 주인만. 학생에게 공유하지 않습니다</td></tr></tbody></table><ul><li>PC의 Chrome이나 Edge에서 쓰는 것이 가장 좋습니다.</li><li>2시간이 지나면 로그인이 풀립니다. 다시 로그인하면 작성 중이던 내용이 그대로 있습니다.</li></ul>
+              <p>이 사전은 세 곳으로 나뉘어 있습니다. 선생님은 <b>교사 화면</b>만 알면 대부분의 일을 할 수 있습니다.</p><table><thead><tr><th>장소</th><th>하는 일</th><th>누가 쓰나요</th></tr></thead><tbody><tr><th>교사 화면 (지금 이 화면)</th><td>용어를 고치고, 책을 만들고, 학교 정보를 정합니다</td><td>비밀번호를 아는 교사</td></tr><tr><th>학생 화면</th><td>용어를 찾고, 외우고, 퀴즈를 풉니다</td><td>입장 코드를 아는 학생</td></tr><tr><th>구글 시트</th><td>용어의 원본과 기록이 저장됩니다</td><td>시트 주인만. 학생에게 공유하지 않습니다</td></tr></tbody></table><ul><li>PC에서는 Chrome이나 Edge로 여는 것이 가장 좋습니다. 휴대폰에서도 쓸 수 있습니다.</li><li>2시간이 지나면 로그인이 풀립니다. 다시 로그인하면 작성 중이던 내용이 그대로 있습니다.</li></ul>
+            </section>
+            <section class="step guide-body" id="guide-phone" aria-labelledby="guide-phone-title">
+              <h3 id="guide-phone-title">2. 휴대폰에서 쓰기</h3>
+              <p>같은 주소로 들어가면 <b>휴대폰인지 PC인지 알아서 구분해</b> 알맞은 모양으로 보여 줍니다. 할 수 있는 일은 같습니다.</p>
+              <ul><li><b>메뉴:</b> 휴대폰에서는 아래쪽에 있습니다. 안 보이는 메뉴는 <b class="ui">더보기</b>를 누르면 나옵니다.</li><li><b>직접 바꾸기:</b> 위쪽의 화면 모드에서 <b class="ui">자동</b>, <b class="ui">PC</b>, <b class="ui">휴대폰</b> 가운데 고릅니다. 고른 것은 그 기기에만 저장됩니다.</li><li><b>태블릿:</b> 세우면 휴대폰, 눕히면 PC 모양이 됩니다.</li></ul>
+              <table><thead><tr><th>휴대폰이 편한 일</th><th>PC가 편한 일</th></tr></thead><tbody><tr><td>용어 하나를 찾아 바로 고치기</td><td>엑셀 표를 한꺼번에 가져오기</td></tr><tr><td>학생이 보낸 오류 신고 확인하기</td><td>책과 시험지를 만들어 인쇄하기</td></tr><tr><td>학생 입장 코드 바꾸기</td><td>항목과 분야를 한꺼번에 정리하기</td></tr></tbody></table>
+              <p class="guide-tip">휴대폰에서도 책을 만들 수 있지만, 정확한 인쇄는 PC의 Chrome이나 Edge에서 하세요.</p>
             </section>
             <section class="step guide-body" id="guide-terms" aria-labelledby="guide-terms-title">
-              <h3 id="guide-terms-title">2. 용어 찾고 고치기</h3>
-              <ol><li>위쪽 <b class="ui">용어 관리</b>를 누르고 목록에서 고칠 용어를 누릅니다.</li><li>가운데 칸에서 내용을 고칩니다. 오른쪽 <b class="ui">휴대폰 미리보기</b>에서 학생에게 보일 모습을 확인합니다.</li><li><b class="ui">저장</b>을 누릅니다.</li></ol><ul><li><b>새 용어:</b> <b class="ui">용어 추가</b>를 누릅니다. ‘필수’라고 적힌 칸은 꼭 채웁니다.</li><li><b>삭제:</b> <b class="ui">삭제</b>를 누르면 휴지통으로 갑니다. 나중에 되살릴 수 있습니다.</li><li>다른 선생님이 같은 용어를 먼저 고쳤으면, 어느 내용을 남길지 물어봅니다.</li></ul><p class="guide-tip">고친 내용은 학생이 인터넷에 연결하고 앱을 다시 열면 보입니다.</p>
+              <h3 id="guide-terms-title">3. 용어 찾고 고치기</h3>
+              <ol><li>메뉴에서 <b class="ui">용어 관리</b>를 누르고 목록에서 고칠 용어를 누릅니다.</li><li>내용을 고칩니다. 오른쪽(휴대폰은 아래쪽)의 <b class="ui">휴대폰 미리보기</b>에서 학생에게 보일 모습을 확인합니다.</li><li><b class="ui">저장</b>을 누릅니다.</li></ol><ul><li><b>새 용어:</b> <b class="ui">용어 추가</b>를 누릅니다. ‘필수’라고 적힌 칸은 꼭 채웁니다.</li><li><b>삭제:</b> <b class="ui">삭제</b>를 누르면 휴지통으로 갑니다. 나중에 되살릴 수 있습니다.</li><li>다른 선생님이 같은 용어를 먼저 고쳤으면, 어느 내용을 남길지 물어봅니다.</li></ul><p class="guide-tip">고친 내용은 학생이 인터넷에 연결하고 앱을 다시 열면 보입니다.</p>
             </section>
             <section class="step guide-body" id="guide-import" aria-labelledby="guide-import-title">
-              <h3 id="guide-import-title">3. 엑셀에서 한꺼번에 넣기</h3>
+              <h3 id="guide-import-title">4. 엑셀에서 한꺼번에 넣기</h3>
               <ol><li>엑셀에서 제목 줄까지 포함해 표를 복사합니다.</li><li><b class="ui">가져오기</b>를 누르고 큰 칸에 Ctrl+V로 붙여 넣습니다.</li><li>엑셀의 열과 사전 항목이 바르게 짝지어졌는지 봅니다.</li><li><b class="ui">미리보기</b>에서 새 용어와 문제가 있는 줄을 확인하고 아래쪽 <b class="ui">가져오기</b>를 누릅니다.</li></ol><table><thead><tr><th>이미 있는 용어는</th><th>어떻게 되나요</th></tr></thead><tbody><tr><th>건너뛰기</th><td>지금 사전의 내용을 그대로 둡니다. 잘 모르겠으면 이것을 고르세요</td></tr><tr><th>덮어쓰기</th><td>엑셀의 내용으로 바꿉니다. 엑셀의 빈 칸은 바꾸지 않습니다</td></tr></tbody></table><p class="guide-tip">시작하기 직전에 자동으로 백업하고, 사전에만 있는 용어는 지우지 않습니다.</p>
             </section>
             <section class="step guide-body" id="guide-fields" aria-labelledby="guide-fields-title">
-              <h3 id="guide-fields-title">4. 항목과 분야 정하기</h3>
+              <h3 id="guide-fields-title">5. 항목과 분야 정하기</h3>
               <ul><li><b>항목:</b> <b class="ui">항목·분야</b>에서 예문, 중요도, 그림 주소 같은 항목을 켜거나 새로 더합니다. 꺼도 자료는 남습니다.</li><li><b>보일 곳:</b> 항목마다 목록, 상세, 책, 검색에 넣을지 고릅니다.</li><li><b>분야:</b> 분야코드, 이름, 색을 정합니다. 분야코드를 바꾸면 그 분야의 용어도 함께 바뀝니다.</li></ul><p>고친 뒤에는 <b class="ui">항목 저장</b>이나 <b class="ui">분야 저장</b>을 눌러야 반영됩니다.</p>
             </section>
             <section class="step guide-body" id="guide-school" aria-labelledby="guide-school-title">
-              <h3 id="guide-school-title">5. 학교 정보와 입장 코드</h3>
+              <h3 id="guide-school-title">6. 학교 정보와 입장 코드</h3>
               <p><b class="ui">학교 정보</b>에서 학교명, 사전 이름, 로고, 학생 입장 코드를 정합니다. 입장 코드는 이렇게 바꿉니다.</p><ol><li><b class="ui">학생 입장 코드 바꾸기</b>에 숫자 4자리를 적습니다. 1234나 연도처럼 알아맞히기 쉬운 숫자는 쓸 수 없습니다.</li><li><b class="ui">입장 코드 바꾸기</b>를 누르고 확인합니다.</li><li>새 코드를 다른 곳에 적어 둡니다. 저장한 코드는 다시 볼 수 없습니다.</li></ol><ul><li>모든 학생이 새 코드를 넣어야 하지만, 학습 기록은 지워지지 않습니다.</li><li>새 학년이 시작될 때나 코드가 밖으로 알려졌을 때 바꿉니다.</li><li><b>교사 비밀번호</b>는 구글 시트의 <b>사전 관리 → 3. 교사 비밀번호 정하기</b>에서 바꿉니다.</li></ul>
             </section>
             <section class="step guide-body" id="guide-book" aria-labelledby="guide-book-title">
-              <h3 id="guide-book-title">6. 책과 시험지 만들기</h3>
-              <ol><li><b class="ui">책 출력</b>을 누르고 모양과 범위를 고릅니다.</li><li>용지, 글자 크기, 넣을 항목을 고르고 <b class="ui">만들기</b>를 누릅니다.</li><li>오른쪽 미리보기를 확인하고 <b class="ui">인쇄·PDF 저장</b>을 누릅니다.</li></ol><table><thead><tr><th>모양</th><th>이럴 때 씁니다</th></tr></thead><tbody><tr><th><b class="ui">사전형</b></th><td>표지와 찾아보기까지 갖춘 책을 만들 때</td></tr><tr><th><b class="ui">단어장형</b></th><td>표로 짧게 정리해 나누어 줄 때</td></tr><tr><th><b class="ui">시험지형</b></th><td>빈칸 시험지와 정답지를 만들 때</td></tr><tr><th><b class="ui">카드형</b></th><td>잘라서 쓰는 암기 카드를 만들 때</td></tr></tbody></table><p class="guide-tip">시험지 번호를 적어 두면 같은 시험지를 다시 뽑을 수 있습니다.</p>
+              <h3 id="guide-book-title">7. 책과 시험지 만들기</h3>
+              <ol><li><b class="ui">책 출력</b>을 누르고 모양과 범위를 고릅니다.</li><li>용지, 글자 크기, 넣을 항목을 고르고 <b class="ui">만들기</b>를 누릅니다.</li><li>미리보기를 확인하고 <b class="ui">인쇄·PDF 저장</b>을 누릅니다.</li></ol><table><thead><tr><th>모양</th><th>이럴 때 씁니다</th></tr></thead><tbody><tr><th><b class="ui">사전형</b></th><td>표지와 찾아보기까지 갖춘 책을 만들 때</td></tr><tr><th><b class="ui">단어장형</b></th><td>표로 짧게 정리해 나누어 줄 때</td></tr><tr><th><b class="ui">시험지형</b></th><td>빈칸 시험지와 정답지를 만들 때</td></tr><tr><th><b class="ui">카드형</b></th><td>잘라서 쓰는 암기 카드를 만들 때</td></tr></tbody></table><p class="guide-tip">시험지 번호를 적어 두면 같은 시험지를 다시 뽑을 수 있습니다.</p>
             </section>
             <section class="step guide-body" id="guide-restore" aria-labelledby="guide-restore-title">
-              <h3 id="guide-restore-title">7. 실수를 되돌리기</h3>
+              <h3 id="guide-restore-title">8. 실수를 되돌리기</h3>
               <table><thead><tr><th>이런 일이 생기면</th><th>이렇게 합니다</th></tr></thead><tbody><tr><th>용어를 잘못 지웠다</th><td><b class="ui">휴지통</b> → <b class="ui">되살리기</b></td></tr><tr><th>용어를 잘못 고쳤다</th><td><b class="ui">변경 기록</b> → 그 줄의 <b class="ui">되돌리기</b></td></tr><tr><th>구글 시트를 직접 고치다 실수했다</th><td>시트의 <b>파일 → 버전 기록 → 버전 기록 보기</b>에서 되돌립니다</td></tr><tr><th>많은 용어가 한꺼번에 잘못되었다</th><td>구글 드라이브의 <b>항공용어사전 백업</b> 폴더에 매주 만든 사본이 있습니다</td></tr></tbody></table>
             </section>
             <section class="step guide-body" id="guide-students" aria-labelledby="guide-students-title">
-              <h3 id="guide-students-title">8. 학생에게 알려 줄 것</h3>
+              <h3 id="guide-students-title">9. 학생에게 알려 줄 것</h3>
               <p>학생에게는 <b>학생 화면 주소</b>와 <b>입장 코드</b> 두 가지만 알려 주면 됩니다.</p><ul><li>카카오톡에서 주소를 누르면 홈 화면에 추가할 수 없습니다. 사파리나 Chrome에서 열게 합니다.</li><li>사용법은 학생 화면 아래쪽의 <b class="ui">설명서</b> 탭에 있습니다.</li><li>학습 기록은 학생의 기기에만 있고, 선생님에게 보이지 않습니다.</li><li>학생이 보낸 의견은 <b class="ui">오류 신고</b>에서 보고 해당 용어로 바로 갈 수 있습니다.</li></ul><p>학생 화면을 확인한 뒤 돌아올 때는 찾기 화면의 <b class="ui">화면 설정</b> → <b class="ui">교사용: 로그아웃</b>을 누릅니다.</p>
             </section>
             <section class="step guide-body" id="guide-help" aria-labelledby="guide-help-title">
-              <h3 id="guide-help-title">9. 잘 안 될 때</h3>
+              <h3 id="guide-help-title">10. 잘 안 될 때</h3>
               <table><thead><tr><th>증상</th><th>할 일</th></tr></thead><tbody><tr><th>학생의 입장 코드가 맞지 않는다고 나온다</th><td>숫자 4자리를 다시 확인합니다. 코드를 잊었으면 새로 정합니다</td></tr><tr><th>서버에 연결하지 못했다고 나온다</th><td>인터넷을 확인합니다. 학교 와이파이에서만 그러면 정보 담당 부서에 <b>github.io</b>와 <b>script.google.com</b>이 막혔는지 문의합니다</td></tr><tr><th>고친 용어가 학생에게 보이지 않는다</th><td>학생이 인터넷에 연결하고 앱을 완전히 닫았다가 다시 엽니다</td></tr><tr><th>서버가 이전 버전이라고 나온다</th><td>구글 시트에서 <b>사전 관리 → 1. 서버 업데이트</b>를 누릅니다</td></tr><tr><th>비밀번호를 잊었다</th><td>구글 시트에서 <b>사전 관리 → 3. 교사 비밀번호 정하기</b>로 새로 정합니다</td></tr></tbody></table>
             </section>
           </div>

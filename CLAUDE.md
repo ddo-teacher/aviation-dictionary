@@ -17,7 +17,7 @@
 | `docs/` | GitHub Pages로 공개되는 화면. 학생 `index.html`, 교사 `admin.html` |
 | `docs/config.js` | 서버 주소 `API_URL`만 둔다. 비어 있으면 예시 용어로 동작한다 |
 | `docs/js/` | 학생 화면과 공통: 시작점 `student.js`, 찾기 `find.js`, 검색 `search.js`, 암기 `cards.js`, 복습 간격 계산 `review.js`, 퀴즈 `quiz.js`, 문제 만들기와 채점 `questions.js`, 내 단어장 `mine.js`, 학습 기록 `records.js`, 기록 파일 `backup.js`, 입장·자료 갱신 `session.js`, 새 버전 안내 `update.js`, 분야 상자 크기 `label-size.js`, 홈 화면 안내 `install.js`, 앱 버전 `version.js`, 서버 요청 `api.js`, 기기 저장 `store.js`, 보이는 줄만 그리는 목록 `virtual-list.js` |
-| `docs/js/` (교사) | 시작점과 용어 목록 `admin.js`, 수정 칸 `admin-editor.js`, 휴지통·변경 기록·오류 신고 `admin-records.js`, 가져오기 화면 `admin-import.js`, 붙여 넣은 표와 CSV 읽기 `table-text.js`, 열 짝짓기·줄 나누기·나누어 보내기 `import-plan.js`, 항목·분야 `admin-fields.js`, 학교 정보·로고·입장 코드 `admin-school.js`, 로고 줄이기 `logo.js`, 로그인 보관 `teacher.js`, 고칠 때 쓰는 계산 `term-edit.js`, 묻는 창 `ask.js`, 휴대폰 미리보기 `preview.js`(`docs/preview.html`) |
+| `docs/js/` (교사) | 시작점과 용어 목록 `admin.js`, 수정 칸 `admin-editor.js`, 휴지통·변경 기록·오류 신고 `admin-records.js`, 가져오기 화면 `admin-import.js`, 붙여 넣은 표와 CSV 읽기 `table-text.js`, 열 짝짓기·줄 나누기·나누어 보내기 `import-plan.js`, 항목·분야 `admin-fields.js`, 학교 정보·로고·입장 코드 `admin-school.js`, 로고 줄이기 `logo.js`, 로그인 보관 `teacher.js`, 고칠 때 쓰는 계산 `term-edit.js`, 묻는 창 `ask.js`, 휴대폰·PC 모양 고르기 `mode.js`, 휴대폰 미리보기 `preview.js`(`docs/preview.html`) |
 | `docs/js/` (책) | 책 출력 화면 `admin-book.js`, 범위·찾아보기·시험지 계산 `book-plan.js`, 높이를 재서 쪽을 만드는 `book-pages.js`, 학생의 A4 단어장 `mine-print.js`. 모양은 `docs/css/book.css` |
 | `docs/sw.js` | 서비스 워커. 학생 화면의 파일만 기기에 저장한다. 앞쪽의 파일 목록은 `npm run offline`이 적는다 |
 | `docs/manifest.webmanifest`, `docs/icons/` | 홈 화면에 추가할 때 쓰는 이름과 아이콘. 학교 표시를 넣지 않는다 |
@@ -55,6 +55,8 @@
 - `mine-print.js`는 출력을 누를 때 `book-pages.js`를 불러온다. 늦게 부르는 파일도 `tools/offline-files.js`가 찾도록, 주소는 `import('./파일.js')`처럼 글자로 적는다.
 - `PRD.md`의 코드에는 마크다운 때문에 역슬래시가 더 들어 있다(`CODE\_URL`, `'\\nreturn App;'`). 실제 코드는 `CODE_URL`, `'\nreturn App;'`이다. Loader는 `loader/Loader.gs`를 기준으로 한다.
 - 설명서는 네 곳에 있다: `docs/index.html`과 `docs/admin.html`의 `#guide`, `Server.gs`의 `guideRows_`, `MANUAL.md`. 기능이나 버튼 이름을 바꾸면 함께 고친다. 화면에 나오는 이름은 `<b class="ui">`로 적어 `tests/guide.test.js`가 실제로 있는지 확인하게 한다.
+- 교사 화면은 HTML 하나에 모양이 둘이다. `mode.js`가 `<html data-mode>`를 `pc`나 `phone`으로 정하고, 휴대폰 모양은 `docs/css/admin-phone.css`에만 적는다. 인쇄에 섞이지 않게 `@media screen` 안에 둔다. 교사 화면을 고치면 두 모양을 모두 확인한다.
+- 교사 화면에서 표를 그린 뒤에는 `nameCells`를 부른다. 휴대폰에서 표를 카드로 바꿀 때 칸 이름으로 쓴다.
 - `활용설명서` 시트는 비어 있을 때만 채운다. 교사가 더한 글을 덮어쓰지 않기 위해서이다.
 - 이미지는 `docs/icons/`에만 두고, `tests/helpers/repo-check.js`의 `ALLOWED_ICONS`에 경로를 적어야 검사를 통과한다. 로고는 허용 목록에 넣지 않는다.
 - 학교 이름 검사는 한글 이름 형태만 찾는다. 영문 이름, 약칭, 띄어 쓴 이름, 그림 속 글자는 찾지 못하므로 커밋 전에 직접 확인한다.

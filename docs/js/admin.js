@@ -9,7 +9,8 @@ import { createSchool } from './admin-school.js';
 import { ApiError, createApi } from './api.js';
 import { ask } from './ask.js';
 import { categoryOf, makeTeacherDictionary } from './data.js';
-import { make } from './dom.js';
+import { icon, make } from './dom.js';
+import { startMode } from './mode.js';
 import { createSearch } from './search.js';
 import { createTeacher } from './teacher.js';
 import { createVirtualList } from './virtual-list.js';
@@ -21,6 +22,10 @@ let dictionary = null; // 로그인한 뒤에 받은 용어와 설정
 let search = null;
 let results = [];
 let checkedAt = 0;
+let listPlace = 0; // 목록이 가려지기 전에 보던 자리
+
+const mode = startMode($('mode'));
+for (const place of document.querySelectorAll('[data-icon]')) place.prepend(icon(place.dataset.icon));
 
 const teacher = createTeacher({
   api: createApi(API_URL),
@@ -39,7 +44,9 @@ const editor = createEditor({
     say('휴지통으로 옮겼습니다.');
   },
   onClosed() {
+    const wasHidden = !$('list-scroller').clientHeight; // 휴대폰에서는 고치는 동안 목록이 가려진다.
     $('terms').classList.remove('is-editing');
+    if (wasHidden) showListAgain();
     markSelected();
   },
   onHistory(term) {
@@ -70,6 +77,7 @@ window.addEventListener('beforeunload', (event) => { if (!leaving && panels.some
 function showLogin(note, canLogin = true) {
   $('app').hidden = true;
   $('login').hidden = false;
+  mode.inside(false);
   $('login-note').textContent = note;
   $('login-form').hidden = !canLogin;
   $('login-retry').hidden = true;
@@ -136,6 +144,7 @@ async function start() {
     const data = await download();
     $('login').hidden = true;
     $('app').hidden = false;
+    mode.inside(true);
     show(data);
   } catch (error) {
     if (error.code === 'invalid_key') return; // onExpired가 로그인 화면을 보여 준다.
@@ -295,9 +304,12 @@ async function openTerm(term) {
   if (term && term.id === editor.termId) return true;
   if (!(await editor.edit(term))) return false;
   say('');
+  keepListPlace();
   $('terms').classList.add('is-editing');
+  $('terms').scrollTop = 0;
   markSelected();
-  editor.focus();
+  if (mode.isPhone && term) $('editor-title').focus(); // 보기만 할 때 자판이 올라오지 않게 한다.
+  else editor.focus();
   return true;
 }
 
@@ -309,14 +321,31 @@ $('add').addEventListener('click', () => openTerm(null));
 
 // ── 화면 바꾸기 ───────────────────────────────────────────
 
-const tabs = [...document.querySelectorAll('.tabs button')];
-let listPlace = 0;
+const tabs = [...document.querySelectorAll('.tabs button[value]')];
+
+// 가려진 칸은 스크롤 자리를 잊으므로 따로 적어 두었다가 되돌린다.
+function keepListPlace() {
+  if ($('list-scroller').clientHeight) listPlace = $('list-scroller').scrollTop;
+}
+function showListAgain() {
+  $('list-scroller').scrollTop = listPlace;
+  list.render();
+}
+
+// 휴대폰에서 자주 쓰지 않는 메뉴를 펼친다.
+function openMore(open) {
+  $('more').parentElement.classList.toggle('is-open', open);
+  $('more').setAttribute('aria-expanded', open);
+}
+$('more').addEventListener('click', () => openMore($('more').getAttribute('aria-expanded') !== 'true'));
+document.addEventListener('click', (event) => { if (!event.target.closest('.tabs')) openMore(false); });
 
 // 다른 화면에 갔다 와도 작성 중이던 내용과 보던 자리는 그대로 남는다.
 function selectTab(name, term = null) {
   const now = tabs.find((tab) => tab.hasAttribute('aria-current')).value;
   if (now !== name) say('');
-  if (now === 'terms') listPlace = $('list-scroller').scrollTop;
+  openMore(false);
+  if (now === 'terms') keepListPlace();
   for (const tab of tabs) {
     if (tab.value === name) tab.setAttribute('aria-current', 'page');
     else tab.removeAttribute('aria-current');
@@ -327,10 +356,7 @@ function selectTab(name, term = null) {
   if (name === 'reports') reports.show();
   if (name === 'trash') trash.show();
   if (name === 'history') history.show(term);
-  if (name === 'terms' && now !== 'terms') {
-    $('list-scroller').scrollTop = listPlace;
-    list.render();
-  }
+  if (name === 'terms' && now !== 'terms') showListAgain();
 }
 for (const tab of tabs) tab.addEventListener('click', () => selectTab(tab.value));
 

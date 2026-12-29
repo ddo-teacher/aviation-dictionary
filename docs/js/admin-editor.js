@@ -85,7 +85,7 @@ export function createEditor({ teacher, onSaved, onDeleted, onClosed, onHistory 
       return make('div', { class: 'field' }, label, input, problem);
     });
     $('editor-fields').replaceChildren(...boxes);
-    if (!dictionary.categories.length) showProblem('categoryCode', '분야가 아직 없습니다. 위쪽 [항목·분야]에서 분야를 먼저 추가해 주세요.');
+    if (!dictionary.categories.length) showProblem('categoryCode', '분야가 아직 없습니다. 메뉴의 [항목·분야]에서 분야를 먼저 추가해 주세요.');
 
     $('editor-title').textContent = base ? '용어 수정' : '용어 추가';
     $('editor-info').textContent = base ? [base.id, base.updatedAt && `마지막 수정 ${base.updatedAt.slice(0, 16)}`].filter(Boolean).join(' · ') : '용어ID는 저장할 때 자동으로 붙습니다.';
