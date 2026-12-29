@@ -1,0 +1,20 @@
+/* A 공항 표지판 */
+:root[data-theme]{--bg:#F1F1EE;--card:#FFFFFF;--text:#17181A;--text-sub:#55585C;--line:#D9D9D4;--primary:#1B1D20;--link:#1B1D20;--accent:#FFC400;}
+.school,.screen-head{background:#1B1D20;color:#FFC400}
+.school .icon-button,.head-button{color:#fff}
+.button-main,.picks input:checked + span{background:#FFC400!important;border-color:#FFC400!important;color:#17181A!important}
+.button,.button-main,.picks span,#query,.quiz-option,.card,.card-face,#cards-range,#quiz-category{border-radius:3px}
+#query{border:2px solid #17181A}
+.term::before{display:none}
+.term-summary{padding-left:72px}
+.term-head{padding:11px 6px 11px 0}
+.term-code{position:absolute;left:14px;top:14px;width:46px;height:46px;display:grid;place-items:center;border-radius:3px;background:var(--category);color:#fff;font-size:1.125rem}
+.term-en{font-size:1.25rem}
+.tabs{background:#1B1D20;border:0}
+.tabs button{color:#C9CBCE;border-top:0}
+.tabs [aria-current]{background:#FFC400;color:#17181A}
+#rail .is-now{background:#FFC400;color:#17181A;font-weight:700}
+.card-face{border:2px solid #17181A;border-left:12px solid var(--category)}
+.quiz-option.is-right{background:#E9F5EE}.quiz-option.is-wrong{background:#FBECEA}
+#card-ratings button{border-radius:3px}
+#today{padding:14px 0 6px}
