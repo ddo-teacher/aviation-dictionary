@@ -5,11 +5,46 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>항공용어사전 교사 화면</title>
   <link rel="icon" href="icons/app.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="css/common.css">
-  <link rel="stylesheet" href="css/admin.css">
-  <link rel="stylesheet" href="css/admin-phone.css">
-  <link rel="stylesheet" href="css/book.css">
-  <script type="module" src="js/admin.js"></script>
+  <link rel="stylesheet" href="css/common.css?v=6a8077e2a1ee6c5e">
+  <link rel="stylesheet" href="css/admin.css?v=c5cc0e348e7e3e13">
+  <link rel="stylesheet" href="css/admin-phone.css?v=dc2dad0bf0633191">
+  <link rel="stylesheet" href="css/book.css?v=5d9971e4d63a4f86">
+  <script type="importmap">
+{
+  "imports": {
+    "./js/admin-book.js": "./js/admin-book.js?v=8b0aa3e5c4e447f4",
+    "./js/admin-editor.js": "./js/admin-editor.js?v=2293f3d982ab2b5c",
+    "./js/admin-fields.js": "./js/admin-fields.js?v=d452f8b25ec231da",
+    "./js/admin-import.js": "./js/admin-import.js?v=6386a21daf5535c0",
+    "./js/admin-records.js": "./js/admin-records.js?v=2163d268df0d4247",
+    "./js/admin-school.js": "./js/admin-school.js?v=40459dca09e6187e",
+    "./js/admin.js": "./js/admin.js?v=4882f5a0dfe01825",
+    "./js/api.js": "./js/api.js?v=05134782ea28312b",
+    "./js/ask.js": "./js/ask.js?v=cd27711a4db0ef61",
+    "./js/book-pages.js": "./js/book-pages.js?v=5619c89684725bb1",
+    "./js/book-plan.js": "./js/book-plan.js?v=8d338e34347ede7f",
+    "./js/data.js": "./js/data.js?v=09b1c54fce46c50f",
+    "./js/dom.js": "./js/dom.js?v=fe030a82f5b417ac",
+    "./js/import-plan.js": "./js/import-plan.js?v=e381b1e215df6f4d",
+    "./js/label-size.js": "./js/label-size.js?v=661bbc52fe0a7129",
+    "./js/logo.js": "./js/logo.js?v=e6e1dbfe881d982d",
+    "./js/mode.js": "./js/mode.js?v=930f7e44c9a2b8ea",
+    "./js/preview.js": "./js/preview.js?v=c5ac117d23905cc4",
+    "./js/questions.js": "./js/questions.js?v=9c1289ec813f0913",
+    "./js/row-positions.js": "./js/row-positions.js?v=64ba2260b8bbe47e",
+    "./js/sample-data.js": "./js/sample-data.js?v=3607766ed884fb14",
+    "./js/search.js": "./js/search.js?v=bcdfa5b89b8c8ca6",
+    "./js/speech.js": "./js/speech.js?v=da22064026d30222",
+    "./js/table-text.js": "./js/table-text.js?v=752a996c3466a9ea",
+    "./js/teacher.js": "./js/teacher.js?v=9e2630077c0d75ee",
+    "./js/term-edit.js": "./js/term-edit.js?v=13f6976f29378b32",
+    "./js/term-view.js": "./js/term-view.js?v=cae5ff8e69b5fe2d",
+    "./js/virtual-list.js": "./js/virtual-list.js?v=b3eed3dea38cd1bf",
+    "./vendor/qrcode.js": "./vendor/qrcode.js?v=ea91d7118a539528"
+  }
+}
+  </script>
+  <script type="module" src="js/admin.js?v=4882f5a0dfe01825"></script>
 </head>
 <body>
   <!-- 로그인 화면: 학교명과 로고는 로그인한 뒤에만 보인다. -->
@@ -91,7 +126,7 @@
 
         <aside id="phone" aria-labelledby="phone-title" hidden>
           <h2 id="phone-title">휴대폰 미리보기</h2>
-          <iframe id="phone-screen" src="preview.html" title="학생 휴대폰에서 보일 모습"></iframe>
+          <iframe id="phone-screen" src="preview.html?v=8d69dfc258eefb24" title="학생 휴대폰에서 보일 모습"></iframe>
         </aside>
       </section>
 
