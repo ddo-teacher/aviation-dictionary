@@ -113,7 +113,7 @@ function find(entries, matcher) {
 // ── 정렬과 바로가기 ───────────────────────────────────────
 
 const OTHER = '#';
-const LETTERS = {
+export const LETTERS = {
   en: [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ', OTHER],
   abbr: [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ', OTHER],
   ko: [...'ㄱㄴㄷㄹㅁㅂㅅㅇㅈㅊㅋㅌㅍㅎ', OTHER],

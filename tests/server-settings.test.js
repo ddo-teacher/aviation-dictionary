@@ -171,6 +171,30 @@ test('로고는 화면용과 인쇄용을 비공개 폴더에 두고, PNG와 JPG
   assert.ok(folder.files.every((f) => !f.trashed));
 });
 
+test('인쇄용 로고는 로그인한 교사에게만 보내고, 시트는 건드리지 않는다', () => {
+  const { google, post, student } = ready();
+  const image = (size) => ({ type: 'image/png', data: Buffer.concat([Buffer.from([0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A]), Buffer.alloc(size, 7)]).toString('base64') });
+  const { studentKey } = google.post({ action: 'enter', code: CODE });
+  assert.deepEqual(post('printLogo'), { ok: true, logo: '' }, '로고가 없으면 빈 글자');
+  const [screen, print] = [image(100), image(2 * 1024 * 1024)];
+  post('saveLogo', { logo: { screen, print } });
+
+  const sheets = () => JSON.stringify([...google.sheets.values()].map((s) => s.table));
+  const [before, version] = [sheets(), google.props.map.get('DATA_VERSION')];
+  assert.equal(post('printLogo').logo, `data:image/png;base64,${print.data}`);
+  assert.equal(student('printLogo').error, 'invalid_key');
+  for (const key of [{}, { teacherKey: '' }, { teacherKey: 'wrong' }, { teacherKey: studentKey }, { studentKey }]) {
+    const reply = google.post({ action: 'printLogo', ...key });
+    assert.deepEqual([reply.error, reply.logo], ['invalid_key', undefined]);
+  }
+  assert.ok(!JSON.stringify([student('config'), student('terms')]).includes(print.data));
+  assert.equal(sheets(), before);
+  assert.equal(google.props.map.get('DATA_VERSION'), version);
+
+  google.sheet('설정').cells.find((row) => row[0]?.value === '인쇄용 로고 파일 번호')[1] = { value: 'no-such-file' };
+  assert.equal(post('printLogo').error, 'server_error');
+});
+
 test('로고 크기는 긴 변에 맞추고 작은 그림은 늘리지 않는다', () => {
   assert.deepEqual(fitSize(2400, 1200, 256), [256, 128]);
   assert.deepEqual(fitSize(1000, 3000, 1200), [400, 1200]);

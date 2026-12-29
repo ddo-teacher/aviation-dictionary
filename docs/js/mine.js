@@ -3,6 +3,7 @@ import { makeBackup, mergeRecords, readBackup } from './backup.js';
 import { koreanDate } from './data.js';
 import { make } from './dom.js';
 import { streak } from './review.js';
+import { createPrinter } from './mine-print.js';
 import { createVirtualList } from './virtual-list.js';
 
 const $ = (id) => document.getElementById(id);
@@ -29,6 +30,7 @@ export function createMineScreen({ records, onReplaced, onCleared }) {
   });
 
   const kind = () => document.querySelector('input[name="mine-kind"]:checked').value;
+  const printer = createPrinter();
   // 삭제된 용어의 기록은 보여 주지 않는다.
   const termsOf = (name) => records.newest(name).map((id) => dictionary.byId.get(id)).filter(Boolean);
 
@@ -44,11 +46,20 @@ export function createMineScreen({ records, onReplaced, onCleared }) {
     }
   }
 
+  function drawEmpty(terms) {
+    $('mine-empty').hidden = terms.length > 0;
+    $('mine-print').hidden = terms.length === 0;
+  }
+  $('mine-print').addEventListener('click', () => {
+    const name = document.querySelector('input[name="mine-kind"]:checked + span').firstChild.data.trim();
+    printer.open(dictionary, termsOf(kind()), name);
+  });
+
   function draw() {
     if (!dictionary) return;
     drawSummary();
     const terms = termsOf(kind());
-    $('mine-empty').hidden = terms.length > 0;
+    drawEmpty(terms);
     $('mine-empty').textContent = EMPTY[kind()];
     list.show(terms);
   }
@@ -138,12 +149,14 @@ export function createMineScreen({ records, onReplaced, onCleared }) {
       view = newView;
       drawSummary();
       const terms = termsOf(kind());
-      $('mine-empty').hidden = terms.length > 0;
+      drawEmpty(terms);
+      printer.clear();
       list.replace(terms); // 보던 자리와 펼친 줄을 그대로 둔다.
     },
     clear() {
       dictionary = null;
       view = null;
+      printer.clear();
       list.show([]);
     },
     enter: draw,

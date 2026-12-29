@@ -1,6 +1,6 @@
 // 직접 지은 예시 용어 10개. 실제 용어 자료는 이 저장소에 넣지 않는다.
 // 분야 이름과 코드도 예시이다. 서버가 보내는 자료와 같은 모양이다.
-const field = (id, name, type, list, detail, search) => ({ id, name, type, list, detail, search });
+const field = (id, name, type, list, detail, search) => ({ id, name, type, list, detail, book: id !== 'categoryCode', search });
 
 export const SAMPLE_DATA = {
   school: { name: '', title: '항공용어사전', year: '', logo: '' },

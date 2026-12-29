@@ -1,5 +1,6 @@
 // 교사 화면의 시작점. 로그인, 용어 목록, 화면 바꾸기를 맡는다.
 import { API_URL } from '../config.js';
+import { createBookPanel } from './admin-book.js';
 import { createEditor } from './admin-editor.js';
 import { createCategories, createFields } from './admin-fields.js';
 import { createImporter } from './admin-import.js';
@@ -60,6 +61,7 @@ const reports = createReports({
 });
 // 저장하지 않은 내용이 남을 수 있는 화면. refresh(자료), isDirty()
 const panels = [createImporter, createFields, createCategories, createSchool].map((create) => create({ teacher, reload: reloadTo }));
+const bookPanel = createBookPanel({ teacher });
 let leaving = false;
 window.addEventListener('beforeunload', (event) => { if (!leaving && panels.some((panel) => panel.isDirty())) event.preventDefault(); });
 
@@ -187,6 +189,7 @@ function show(data) {
 // 서버가 이전 버전이면 가져오기와 설정 화면을 숨기고 업데이트하는 방법을 알려 준다.
 function drawPanels() {
   const ready = Array.isArray(dictionary.fieldSettings);
+  bookPanel.refresh(dictionary);
   for (const tab of tabs) if (['import', 'fields', 'school', 'reports'].includes(tab.value)) tab.hidden = !ready;
   if (ready) for (const panel of panels) panel.refresh(dictionary);
   else say('가져오기와 설정을 쓰려면 구글 시트에서 [사전 관리 > 1. 서버 업데이트]를 누른 뒤 이 화면을 새로고침해 주세요.');
@@ -319,6 +322,8 @@ function selectTab(name, term = null) {
     else tab.removeAttribute('aria-current');
     $(tab.value).hidden = tab.value !== name;
   }
+  if (name === 'book') bookPanel.show();
+  else bookPanel.hide();
   if (name === 'reports') reports.show();
   if (name === 'trash') trash.show();
   if (name === 'history') history.show(term);

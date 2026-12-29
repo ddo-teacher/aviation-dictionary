@@ -26,7 +26,7 @@ const COMMA = /[,，、]/;
 
 // 같은 말로 볼 이름들. '무게중심(CG)'은 '무게중심'으로도 보고, '양력, 뜨는 힘'은 두 가지 뜻으로 본다.
 // 영문의 쉼표는 'Pump, Fuel'처럼 말의 순서를 바꾼 것이므로 나누지 않는다.
-function namesOf(text, split) {
+export function namesOf(text, split) {
   const outside = text.replace(PARENTHESES, ' ');
   const names = [text, ...(split ? outside.split(COMMA) : [outside])].map(simplify);
   return [...new Set(names)].filter((name) => /[\p{L}\p{N}]/u.test(name)); // '-'만 적힌 칸은 빈칸으로 본다.

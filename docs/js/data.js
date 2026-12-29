@@ -61,7 +61,7 @@ export function termOfDay(terms, date) {
 }
 
 // 글자를 고르게 흩어진 숫자로 바꾼다. (FNV-1a 방식)
-function mix(text) {
+export function mix(text) {
   let h = 0x811c9dc5;
   for (let i = 0; i < text.length; i += 1) h = Math.imul(h ^ text.charCodeAt(i), 0x01000193);
   h = Math.imul(h ^ (h >>> 16), 0x85ebca6b);

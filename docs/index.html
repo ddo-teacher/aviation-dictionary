@@ -9,6 +9,7 @@
   <link rel="preload" href="fonts/B612-Bold.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/common.css">
   <link rel="stylesheet" href="css/student.css">
+  <link rel="stylesheet" href="css/book.css">
   <script type="module" src="js/student.js"></script>
 </head>
 <body>
@@ -197,6 +198,7 @@
             <label><input type="radio" name="mine-kind" value="wrong"><span>오답 노트 <b data-count="wrong"></b></span></label>
             <label><input type="radio" name="mine-kind" value="recent"><span>최근 본 <b data-count="recent"></b></span></label>
           </div>
+          <button id="mine-print" class="button" type="button" hidden>A4 단어장으로 출력</button>
           <p id="mine-empty" role="status" hidden></p>
           <ul id="mine-list" class="term-list"></ul>
         </div>
@@ -243,6 +245,15 @@
     <button class="button" type="button" data-close>닫기</button>
   </dialog>
 
+  <dialog id="print" aria-labelledby="print-title">
+    <h2 id="print-title">A4 단어장으로 출력</h2>
+    <p id="print-message" role="status"></p>
+    <p class="button-note">PC의 Chrome이나 Edge에서 가장 정확하게 나옵니다. 인쇄 창에서 아래를 확인하세요.</p>
+    <ol id="print-guide"></ol>
+    <button id="print-start" class="button button-main" type="button">인쇄 창 열기</button>
+    <button class="button" type="button" data-close>닫기</button>
+  </dialog>
+
   <dialog id="records" aria-labelledby="records-title">
     <h2 id="records-title">기록 관리</h2>
     <p>학습 기록은 이 기기에만 저장됩니다. 다른 기기에서 이어서 공부하려면 파일로 옮기세요.</p>
@@ -270,5 +281,8 @@
     <button class="button" type="button" data-close>취소</button>
     <button id="clear-yes" class="button button-danger" type="button">모두 지우기</button>
   </dialog>
+
+  <!-- 인쇄할 때만 보이는 단어장 -->
+  <div id="print-book"></div>
 </body>
 </html>
