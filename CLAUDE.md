@@ -54,6 +54,8 @@
 - 인쇄용 로고는 `printLogo`로 로그인한 교사에게만 보낸다. 학생에게 가는 `config`에는 넣지 않는다.
 - `mine-print.js`는 출력을 누를 때 `book-pages.js`를 불러온다. 늦게 부르는 파일도 `tools/offline-files.js`가 찾도록, 주소는 `import('./파일.js')`처럼 글자로 적는다.
 - `PRD.md`의 코드에는 마크다운 때문에 역슬래시가 더 들어 있다(`CODE\_URL`, `'\\nreturn App;'`). 실제 코드는 `CODE_URL`, `'\nreturn App;'`이다. Loader는 `loader/Loader.gs`를 기준으로 한다.
+- 설명서는 네 곳에 있다: `docs/index.html`과 `docs/admin.html`의 `#guide`, `Server.gs`의 `guideRows_`, `MANUAL.md`. 기능이나 버튼 이름을 바꾸면 함께 고친다. 화면에 나오는 이름은 `<b class="ui">`로 적어 `tests/guide.test.js`가 실제로 있는지 확인하게 한다.
+- `활용설명서` 시트는 비어 있을 때만 채운다. 교사가 더한 글을 덮어쓰지 않기 위해서이다.
 - 이미지는 `docs/icons/`에만 두고, `tests/helpers/repo-check.js`의 `ALLOWED_ICONS`에 경로를 적어야 검사를 통과한다. 로고는 허용 목록에 넣지 않는다.
 - 학교 이름 검사는 한글 이름 형태만 찾는다. 영문 이름, 약칭, 띄어 쓴 이름, 그림 속 글자는 찾지 못하므로 커밋 전에 직접 확인한다.
 - 검사 테스트에 학교 이름 예가 필요하면 지어낸 이름을 조각으로 나누어 쓴다. 붙여 쓰면 테스트 파일이 검사에 걸린다.

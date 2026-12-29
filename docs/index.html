@@ -209,6 +209,67 @@
           <ul id="mine-list" class="term-list"></ul>
         </div>
       </section>
+      <section id="guide" class="screen" aria-labelledby="guide-title" hidden>
+        <header class="screen-head">
+          <h1 id="guide-title">사용 설명서</h1>
+        </header>
+        <div id="guide-scroller">
+          <section class="guide-start" aria-labelledby="guide-start-title">
+            <h2 id="guide-start-title">처음이라면 이 세 가지만</h2>
+            <ol>
+              <li><b>홈 화면에 추가하기</b><span>앱처럼 바로 열립니다. 찾기 화면의 설정 버튼에서 <b class="ui">홈 화면에 추가하는 방법</b>을 누르세요.</span></li>
+              <li><b>찾고 별표하기</b><span>모르는 용어를 찾아 별표를 눌러 모읍니다.</span></li>
+              <li><b>하루 10개 외우기</b><span>암기 카드 10장을 보고, 퀴즈로 확인합니다.</span></li>
+            </ol>
+          </section>
+          <h2 class="guide-more">더 알아보기</h2>
+          <details class="guide-topic">
+            <summary data-icon="search"><span><b>용어 찾기</b><small>영문, 한글, 약어, 초성으로 찾기</small></span></summary>
+            <div class="guide-body">
+              <p><b class="ui">찾기</b> 화면의 용어 한 줄은 이렇게 읽습니다.</p><div class="guide-term" role="img" aria-label="용어 한 줄의 보기: 왼쪽 상자에 분야코드와 분야, 오른쪽 상자에 영문, 한글용어, 약어가 있습니다.">
+                <span class="guide-label"><b>AE</b><span>항공역학</span><i>1</i></span>
+                <span class="guide-words"><b>Angle of Attack <i>2</i></b><span>받음각 <i>3</i></span><em>AOA <i>4</i></em></span>
+              </div><p class="guide-legend"><i>1</i> 분야코드와 분야 <i>2</i> 영문 <i>3</i> 한글용어 <i>4</i> 약어</p><ol><li>위쪽 검색창에 아는 만큼만 적습니다. 적는 대로 바로 찾아 줍니다.</li><li>찾은 용어를 누르면 아래로 해설이 펼쳐집니다. 다시 누르면 접힙니다.</li><li>외우고 싶은 용어는 <b class="ui">별표</b>를 누릅니다. 내 단어장에 모입니다.</li></ol><table><thead><tr><th>이렇게 적으면</th><th>이렇게 찾습니다</th></tr></thead><tbody><tr><th><b>angle</b></th><td>영문에 angle이 있는 용어</td></tr><tr><th><b>받음각</b></th><td>한글용어와 해설</td></tr><tr><th><b>AOA</b></th><td>약어</td></tr><tr><th><b>ㅂㅇㄱ</b></th><td>초성이 같은 한글용어</td></tr></tbody></table><ul><li>검색창 아래에서 분야를 고르고, 영문순·한글순·약어순으로 바꿀 수 있습니다.</li><li>오른쪽 가장자리의 글자를 누르거나 위아래로 밀면 그 글자로 바로 갑니다.</li><li>스피커 모양을 누르면 영어 발음이 나옵니다. 영어 음성이 없는 기기에는 보이지 않습니다.</li><li>내용이 틀린 것 같으면 <b class="ui">틀린 내용 알리기</b>로 선생님께 알려 주세요.</li></ul>
+            </div>
+          </details>
+          <details class="guide-topic">
+            <summary data-icon="cards"><span><b>암기 카드로 외우기</b><small>잊을 때쯤 다시 보여 주는 카드</small></span></summary>
+            <div class="guide-body">
+              <ol><li>아래쪽 <b class="ui">암기</b>를 누르고 카드 방향, 범위, 개수를 고른 뒤 <b class="ui">시작하기</b>를 누릅니다.</li><li>앞면을 보고 뜻을 떠올린 다음, 카드를 눌러 뒤집습니다.</li><li>아는 정도를 솔직하게 고릅니다. 다시 볼 날이 저절로 정해집니다.</li></ol><table><thead><tr><th>고른 것</th><th>언제 다시 나오나요</th></tr></thead><tbody><tr><th><b class="ui">몰라요</b></th><td>이번 학습의 끝에 한 번 더</td></tr><tr><th><b class="ui">헷갈려요</b></th><td>내일</td></tr><tr><th><b class="ui">알아요</b></th><td>1일 뒤. 계속 알면 3일, 7일, 14일, 30일 뒤로 늘어납니다</td></tr></tbody></table><p class="guide-tip">매일 범위에서 <b class="ui">오늘 복습할 용어</b>를 먼저 고르세요. 가장 적은 시간으로 오래 기억하는 방법입니다.</p><ul><li>카드를 옆으로 밀면 이전이나 다음 카드로 갑니다.</li><li>PC에서는 스페이스로 뒤집고 화살표 키로 넘깁니다.</li></ul>
+            </div>
+          </details>
+          <details class="guide-topic">
+            <summary data-icon="quiz"><span><b>퀴즈로 확인하기</b><small>다섯 가지 유형으로 실력 점검</small></span></summary>
+            <div class="guide-body">
+              <ol><li>아래쪽 <b class="ui">퀴즈</b>를 누르고 유형, 분야, 문항 수를 고릅니다.</li><li>답을 고르면 맞았는지와 해설이 바로 나옵니다.</li><li>다 풀면 틀린 문제만 다시 풀 수 있습니다. 틀린 용어는 <b class="ui">오답 노트</b>에 저절로 모입니다.</li></ol><table><thead><tr><th>유형</th><th>보고 → 답하기</th></tr></thead><tbody><tr><th><b class="ui">뜻 고르기</b></th><td>영문 → 한글용어</td></tr><tr><th><b class="ui">영문 고르기</b></th><td>한글용어 → 영문</td></tr><tr><th><b class="ui">약어 풀이</b></th><td>약어 → 영문</td></tr><tr><th><b class="ui">해설 보고 맞히기</b></th><td>해설 → 용어</td></tr><tr><th><b class="ui">직접 쓰기</b></th><td>한글용어와 해설 → 영문이나 약어 쓰기</td></tr></tbody></table><p class="guide-tip">직접 쓰기에서는 대문자와 소문자, 띄어쓰기, 하이픈이 달라도 정답입니다.</p>
+            </div>
+          </details>
+          <details class="guide-topic">
+            <summary data-icon="star"><span><b>내 단어장 쓰기</b><small>별표, 오답, 최근 본 용어 모아 보기</small></span></summary>
+            <div class="guide-body">
+              <ul><li><b class="ui">별표</b>: 내가 별표한 용어</li><li><b class="ui">오답 노트</b>: 퀴즈에서 틀린 용어</li><li><b class="ui">최근 본</b>: 찾기에서 펼쳐 본 용어 100개까지</li><li>위쪽에서 연속 학습일, 외운 용어 수, 최근 퀴즈 점수를 봅니다.</li></ul><p>모은 용어는 <b class="ui">A4 단어장으로 출력</b>을 눌러 종이로 뽑을 수 있습니다. PC에서 가장 정확하게 나옵니다.</p>
+            </div>
+          </details>
+          <details class="guide-topic">
+            <summary data-icon="settings"><span><b>화면을 내게 맞추기</b><small>글자 크기와 밝기</small></span></summary>
+            <div class="guide-body">
+              <ol><li><b class="ui">찾기</b> 화면 오른쪽 위의 설정 버튼을 누릅니다.</li><li><b class="ui">글자 크기</b>에서 보통, 크게, 아주 크게 가운데 하나를 고릅니다.</li><li><b class="ui">화면 밝기</b>에서 밝게나 어둡게를 고릅니다. 기기 설정에 맞출 수도 있습니다.</li></ol>
+            </div>
+          </details>
+          <details class="guide-topic">
+            <summary data-icon="flag"><span><b>내 기록 지키기</b><small>휴대폰을 바꾸기 전에 꼭 읽기</small></span></summary>
+            <div class="guide-body">
+              <p class="guide-tip"><b>별표와 암기 기록은 이 기기의 이 브라우저에만 있습니다.</b> 앱이나 브라우저 자료를 지우면 함께 사라질 수 있습니다.</p><p>다른 기기로 옮기는 방법입니다.</p><ol><li>쓰던 기기에서 <b class="ui">내 단어장</b> → <b class="ui">기록 관리</b> → <b class="ui">기록 내보내기</b>를 눌러 파일을 만듭니다.</li><li>그 파일을 새 기기로 보냅니다.</li><li>새 기기에서 <b class="ui">기록 관리</b> → <b class="ui">기록 가져오기</b>를 누르고 파일을 고릅니다.</li><li><b class="ui">기존 기록과 합치기</b>를 고르면 두 기기의 기록이 모두 남습니다.</li></ol><p>여럿이 쓰는 기기라면 공부를 마친 뒤 <b class="ui">내 기록 모두 지우기</b>를 누릅니다. 지운 기록은 되돌릴 수 없습니다.</p>
+            </div>
+          </details>
+          <details class="guide-topic">
+            <summary data-icon="close"><span><b>잘 안 될 때</b><small>자주 묻는 질문</small></span></summary>
+            <div class="guide-body">
+              <dl class="guide-faq"><dt>인터넷이 없어도 되나요?</dt><dd>네. 인터넷이 될 때 한 번 열어 용어가 모두 보였다면 찾기, 암기, 퀴즈를 할 수 있습니다.</dd><dt>입장 코드를 다시 물어봐요.</dt><dd>선생님이 코드를 바꾸었을 수 있습니다. 새 코드를 물어보세요. 학습 기록은 그대로 남습니다.</dd><dt>기록이 사라졌어요.</dt><dd>공부하던 앱이나 브라우저로 열었는지 확인하세요. 아이폰은 사파리와 홈 화면 앱의 기록이 따로 저장됩니다.</dd><dt>‘새 버전으로 바꾸기’가 나와요.</dt><dd>눌러도 됩니다. 학습 기록은 그대로 남습니다.</dd><dt>선생님이 고친 용어가 안 보여요.</dt><dd>인터넷에 연결하고 앱을 완전히 닫았다가 다시 여세요.</dd><dt>로그아웃을 해야 하나요?</dt><dd>아니요. 로그아웃은 선생님이 쓰는 기능입니다.</dd></dl>
+            </div>
+          </details>
+        </div>
+      </section>
     </main>
     <div id="notice" class="notice" role="status" hidden>
       <span id="notice-text"></span>
@@ -223,6 +284,7 @@
       <button type="button" value="cards" data-icon="cards">암기</button>
       <button type="button" value="quiz" data-icon="quiz">퀴즈</button>
       <button type="button" value="mine" data-icon="star">내 단어장</button>
+      <button type="button" value="guide" data-icon="guide">설명서</button>
     </nav>
   </div>
 

@@ -76,7 +76,7 @@ body { overflow: hidden; }
   border-radius: 14px;
   background: none;
   color: var(--text-sub);
-  font-size: 0.875rem;
+  font-size: min(0.875rem, 4.2vw); /* 글자를 키워도 탭 이름이 한 줄에 들어가게 한다. */
   line-height: 1.4;
   cursor: pointer;
 }
@@ -408,3 +408,50 @@ dialog .button { width: 100%; margin-top: 8px; }
   .is-book > :not(#print-book) { display: none !important; }
   .is-book > #print-book { display: block; }
 }
+
+/* ── 사용 설명서 ── */
+#guide-scroller { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 12px; }
+.guide-start, .guide-topic { border: 2px solid var(--line); border-radius: 16px; background: var(--card); }
+.guide-start { padding: 14px; }
+.guide-start h2, .guide-more { font-size: 1.125rem; }
+.guide-more { padding: 18px 2px 8px; }
+.guide-start ol { margin: 10px 0 0; padding: 0; list-style: none; counter-reset: guide; }
+.guide-start li { position: relative; min-height: 36px; padding-left: 46px; counter-increment: guide; }
+.guide-start li + li { margin-top: 12px; }
+.guide-start li::before { content: counter(guide); position: absolute; left: 0; top: 2px; display: grid; place-items: center; width: 34px; height: 34px; border: 2px solid var(--line); border-radius: 12px; background: var(--label); font-size: 1.125rem; font-weight: 700; }
+.guide-start li > span { display: block; color: var(--text-sub); }
+.guide-topic + .guide-topic { margin-top: 8px; }
+.guide-topic summary { display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 8px 14px; border-radius: 14px; list-style: none; cursor: pointer; }
+.guide-topic summary::-webkit-details-marker { display: none; }
+.guide-topic summary > .icon { flex: none; color: var(--link); }
+.guide-topic summary > span { flex: 1; min-width: 0; line-height: 1.4; }
+.guide-topic summary b { display: block; font-size: 1.0625rem; }
+.guide-topic summary small { color: var(--text-sub); font-size: 0.875rem; }
+.guide-topic summary::after { content: ''; flex: none; width: 9px; height: 9px; margin: 0 4px; border: solid var(--text-sub); border-width: 0 2px 2px 0; transform: translateY(-2px) rotate(45deg); }
+.guide-topic[open] summary { border-radius: 14px 14px 0 0; background: var(--sky); }
+.guide-topic[open] summary::after { transform: translateY(2px) rotate(225deg); }
+.guide-body { padding: 14px; }
+.guide-body > * { margin-top: 0; }
+.guide-body > * + * { margin-top: 12px; }
+.guide-body ol, .guide-body ul { margin-bottom: 0; padding-left: 1.5em; }
+.guide-body li + li { margin-top: 6px; }
+.guide-body ::marker { color: var(--link); font-weight: 700; }
+.guide-body table { width: 100%; border-collapse: collapse; }
+.guide-body th, .guide-body td { padding: 8px 10px; border: 1px solid var(--line); text-align: left; vertical-align: top; }
+.guide-body thead th { background: var(--label); font-size: 0.875rem; }
+.guide-body tbody th { width: 38%; font-weight: 400; }
+.guide-body .ui, .guide-start .ui { color: var(--link); }
+.guide-tip { padding: 10px 12px; border: 2px solid var(--sky-line); border-radius: 12px; background: var(--sky); }
+.guide-faq dt { font-weight: 700; }
+.guide-faq dd { margin-top: 2px; }
+.guide-faq dd + dt { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
+/* 용어 한 줄의 보기 */
+.guide-term { display: flex; gap: 5px; }
+.guide-term > span { position: relative; border: 2px solid var(--line); border-radius: 14px; }
+.guide-label { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 8px 12px; background: var(--label); font-size: 0.875rem; line-height: 1.35; }
+.guide-label > i { position: absolute; left: -4px; top: -6px; }
+.guide-words { flex: 1; display: grid; grid-template-columns: 1fr auto; padding: 8px 12px; }
+.guide-words > b { grid-column: 1 / -1; }
+.guide-words em { color: var(--link); font-style: normal; font-weight: 700; }
+.guide-term i, .guide-legend i { display: inline-grid; place-items: center; width: 1.375rem; height: 1.375rem; border-radius: 50%; background: var(--primary); color: #FFFFFF; font-size: 0.875rem; font-style: normal; font-weight: 700; line-height: 1; }
+.guide-legend i:not(:first-child) { margin-left: 8px; }
