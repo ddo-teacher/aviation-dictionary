@@ -293,6 +293,11 @@ export function createCardsScreen({ records }) {
       if (!event.repeat) move(event.key === 'ArrowRight' ? 1 : -1);
       return;
     }
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') { // 긴 해설을 키보드로 내려 본다.
+      event.preventDefault();
+      stage.querySelector('[aria-hidden="false"]').scrollBy({ top: event.key === 'ArrowDown' ? 80 : -80 });
+      return;
+    }
     const onCard = !event.target.closest?.('button'); // 다른 버튼 위에서는 그 버튼을 누른다.
     if (onCard && (event.key === ' ' || (event.key === 'Enter' && event.target.closest?.('.card')))) {
       event.preventDefault();
